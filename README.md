@@ -6,6 +6,12 @@ Cross-platform (Windows, Mac, Linux, iOS, Android) application for handwritten n
 
 <img alt="Screenshot" src="https://github.com/user-attachments/assets/cc3f1690-073b-4c0e-81ce-f1b4e5ff9fff" width="768">
 
+## Pen Button Radial Menu ##
+
+On supported Android styluses, set **Input > Pen button tool** to **Tool menu**. While drawing, press the pen button to cancel the current stroke and open the radial menu at the pen position. Drag to an item and release the button to select it.
+
+The menu provides Eraser, Select, Insert Space, Bookmark, and Undo. Tool choices become the active tool; Undo runs the existing document Undo command.
+
 
 ## Building ##
 

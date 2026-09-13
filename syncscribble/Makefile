@@ -41,7 +41,8 @@ SOURCES += \
   ../ugui/svggui.cpp \
   ../ugui/widgets.cpp \
   ../ugui/textedit.cpp \
-  ../ugui/colorwidgets.cpp
+  ../ugui/colorwidgets.cpp \
+  radialmenu.cpp
 
 SOURCES += \
   ../ulib/geom.cpp \

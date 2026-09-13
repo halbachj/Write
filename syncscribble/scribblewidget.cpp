@@ -1,6 +1,10 @@
 #include "scribblewidget.h"
 #include "scribblearea.h"
+#include "scribbledoc.h"
+#include "scribbleapp.h"
+#include "scribblemode.h"
 #include "selection.h"
+#include "radialmenu.h"
 
 #include "ugui/widgets.h"  // TODO: move loadSVGFragment somewhere else
 //extern const char* scribbleScrollerSVG;
@@ -81,8 +85,44 @@ ScribbleWidget::ScribbleWidget(ScribbleView* sv) : Widget(new SvgCustomNode), sc
   // this is needed only for timers; since SvgGui/Application stuff, including timer stuff, should
   //  technically be static, try to find a better soln!
   sv->widget = this;
+  setupRadialMenu();
 
   addHandler([this](SvgGui* gui, SDL_Event* event){
+    // Route events to radial menu when active
+    if(radialMenu && radialMenu->isActive()) {
+      // Convert from window coords to widget-local coords
+      Point pos = Point(event->tfinger.x, event->tfinger.y) - scribbleView->screenOrigin;
+      if(event->type == SDL_FINGERDOWN || event->type == SDL_FINGERMOTION) {
+        radialMenu->handleFingerMotion(gui, pos);
+        // doRefresh() may no-op if no dirty pages — force widget repaint directly
+        node->setDirty(SvgNode::PIXELS_DIRTY);
+        return true;
+      }
+      else if(event->type == SDL_FINGERUP) {
+        int mode = radialMenu->selectedMode();
+        int command = radialMenu->selectedCommand();
+        radialMenu->handleFingerUp(gui, pos);
+        // Force full repaint to erase menu area — dirtyRect() no longer includes menu after hide
+        scribbleView->repaintAll();
+        node->setDirty(SvgNode::PIXELS_DIRTY);
+        if(command) {
+          ScribbleApp::app->doCommand(command);
+        }
+        else if(mode > 0) {
+          ScribbleArea* area = static_cast<ScribbleArea*>(scribbleView);
+          area->scribbleDoc->scribbleMode->setMode(mode);
+          ScribbleApp::app->refreshUI(area->scribbleDoc, UIState::Command);
+        }
+        return true;
+      }
+      else if(event->type == SvgGui::OUTSIDE_PRESSED) {
+        radialMenu->hide();
+        scribbleView->repaintAll();
+        node->setDirty(SvgNode::PIXELS_DIRTY);
+        return true;
+      }
+    }
+
     if(event->type == SvgGui::ENTER || event->type == SvgGui::LEAVE) {
       scribbleView->doMotionEvent(InputEvent(),
           event->type == SvgGui::ENTER ? INPUTEVENT_ENTER : INPUTEVENT_LEAVE);
@@ -159,6 +199,22 @@ ScribbleWidget::ScribbleWidget(ScribbleView* sv) : Widget(new SvgCustomNode), sc
     else {
       auto prev = scribbleView->scribbleInput->scribbling;
       if(scribbleView->scribbleInput->sdlEvent(gui, event)) {
+        // Check if pen button mode resolved to MODE_TOOLMENU — show radial menu
+        if(pendingToolMenu && radialMenu && !radialMenu->isActive()) {
+          pendingToolMenu = false;
+          // Reset scribbling state since the stroke was cancelled but scribbling wasn't reset
+          scribbleView->scribbleInput->scribbling = ScribbleInput::NOT_SCRIBBLING;
+          scribbleView->scribbleInput->currInputSource = INPUTSOURCE_TOUCH;
+          // Convert from window coords to widget-local coords (same as mouse wheel handler)
+          Point pos = Point(event->tfinger.x, event->tfinger.y) - scribbleView->screenOrigin;
+          radialMenu->showAt(pos, gui);
+          radialMenu->handleFingerDown(gui, pos);
+          // Must call setPressed so SvgGui routes subsequent FINGERMOTION/FINGERUP to this widget
+          gui->setPressed(this);
+          // Force widget repaint — doRefresh() may no-op if no dirty pages
+          node->setDirty(SvgNode::PIXELS_DIRTY);
+          return true;
+        }
         // SDL_FINGERDOWN case added to make it easier to recover from messed up state
         if((prev == ScribbleInput::NOT_SCRIBBLING || event->type == SDL_FINGERDOWN) &&
             scribbleView->scribbleInput->scribbling != ScribbleInput::NOT_SCRIBBLING)
@@ -200,6 +256,18 @@ void ScribbleWidget::setScroller(Widget* scrollhandle, Widget* scrollind)
   });
 }
 
+void ScribbleWidget::setupRadialMenu()
+{
+  std::vector<RadialMenuItem> items = {
+    {MODE_ERASE, 0, "Eraser", ":/icons/ic_menu_erase.svg"},
+    {MODE_SELECT, 0, "Select", ":/icons/ic_menu_select.svg"},
+    {MODE_INSSPACE, 0, "Insert Space", ":/icons/ic_menu_insert_space.svg"},
+    {MODE_BOOKMARK, 0, "Bookmark", ":/icons/ic_menu_add_bookmark.svg"},
+    {MODE_NONE, ID_UNDO, "Undo", ":/icons/ic_menu_undo.svg"}
+  };
+  radialMenu = new RadialMenu(items);
+}
+
 Rect ScribbleWidget::bounds(SvgPainter* svgp) const
 {
   return m_layoutTransform.mapRect(scribbleView->screenRect); //Rect(scribbleView->screenRect).translate(scribbleView->screenOrigin);
@@ -208,7 +276,15 @@ Rect ScribbleWidget::bounds(SvgPainter* svgp) const
 Rect ScribbleWidget::dirtyRect() const
 {
   const Rect& dirty = scribbleView->dirtyRectScreen;
-  return dirty.isValid() ? m_layoutTransform.mapRect(dirty) : Rect();
+  Rect r = dirty.isValid() ? m_layoutTransform.mapRect(dirty) : Rect();
+  if(radialMenu && radialMenu->isActive()) {
+    Rect mbounds = radialMenu->bounds(NULL);
+    // center is in widget-local coords; m_layoutTransform maps to window coords
+    Point mcenter = m_layoutTransform.map(radialMenu->getCenter());
+    Rect mscreen = Rect::centerwh(mcenter, mbounds.width(), mbounds.height());
+    r = r.united(mscreen);
+  }
+  return r;
 }
 
 void ScribbleWidget::draw(SvgPainter* svgp) const
@@ -217,6 +293,8 @@ void ScribbleWidget::draw(SvgPainter* svgp) const
   p->clipRect(scribbleView->screenRect);
   p->setsRGBAdjAlpha(false);  // this is enabled for GUI; disable for ScribbleView
   scribbleView->doPaintEvent(p, m_layoutTransform.inverse().mapRect(svgp->dirtyRect));
+  if(radialMenu && radialMenu->isActive())
+    radialMenu->draw(svgp);
 }
 
 void ScribbleWidget::startTimer(Dim periodMs)

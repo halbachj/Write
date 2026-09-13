@@ -86,8 +86,8 @@ const char* prefInfoXML = R"#(
 <?xml version="1.0"?>
 <map>
   <pref name="penButtonMode" type="int" level="1" group="Input"
-      enum="None;Pan;Erase;Select;Insert space"
-      enumvals="12;11;13;17;24"
+      enum="None;Pan;Erase;Select;Insert space;Tool menu"
+      enumvals="12;11;13;17;24;33"
       title="Pen button tool" description="Tool activated by pen button" />
   <pref name="mouseMode" type="int" level="1" group="Input" exclude="mobile"
       enum="Ignore;Pan;Draw"

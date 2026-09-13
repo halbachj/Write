@@ -1628,16 +1628,29 @@ void ScribbleArea::doPressEvent(const InputEvent& event)
       insertSpaceX = false;
     // erase strokes convered by negative ruled insert space
     if(cfg->Bool("insSpaceErase")) {
-      // second ruled selector for erasing strokes covered by negative insert space
+      // second ruled selector for erasing strokes covered by negative ruled insert space
       insSpaceEraseSelection = new Selection(selsource, Selection::STROKEDRAW_NONE);
       insSpaceEraseSelector = new RuledSelector(insSpaceEraseSelection, selColMode);
     }
+    break;
+  case MODE_TOOLMENU:
+    // no stroke to set up; radial menu is shown by ScribbleWidget after this returns
+    if(widget) {
+      widget->pendingToolMenu = true;
+      widget->pendingToolMenuPos = gpos;
+    }
+    break;
   default:
     break;
   }
   prevPos = pos;
   initialPos = pos;
   prevRawPos = rawpos;
+
+  if(currMode == MODE_TOOLMENU) {
+    // Handled by ScribbleWidget after doPressEvent returns — no stroke to set up
+    return;
+  }
 
   if(currMode != MODE_STROKE && widget)
     widget->startTimer(timerPeriod);  // for autoscroll

@@ -6,6 +6,7 @@
 class TextBox;
 class Button;
 class ScribbleView;
+class RadialMenu;
 
 class ScribbleWidget : public Widget
 {
@@ -35,8 +36,13 @@ public:
   Button* nextPage = NULL;
   Button* prevPage = NULL;
 
+  RadialMenu* radialMenu = NULL;
+  bool pendingToolMenu = false;
+  Point pendingToolMenuPos;
+
   // needed to access private members of ScribbleView
   static ScribbleWidget* create(Widget* container, ScribbleView* area);
+  void setupRadialMenu();
 };
 
 class Selection;

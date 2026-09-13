@@ -581,8 +581,15 @@ public class MainActivity extends SDLActivity implements View.OnTouchListener, V
         }
         break;
       case 211:  // Galaxy Note press w/ pen button pressed
+        penBtnPressed = true;
+        action = MotionEvent.ACTION_DOWN;
+        // fall through
       case 212:  // Galaxy Note release w/ pen button pressed
-        action = (action == 211) ? MotionEvent.ACTION_DOWN : MotionEvent.ACTION_UP;
+        if(action == 212) {
+          penBtnPressed = false;
+          action = MotionEvent.ACTION_UP;
+        }
+        // fall through
       case MotionEvent.ACTION_UP:
       case MotionEvent.ACTION_DOWN:
         // Primary pointer up/down, the index is always zero
@@ -607,12 +614,39 @@ public class MainActivity extends SDLActivity implements View.OnTouchListener, V
     return true;
   }
 
-  // accept hover events w/ button pressed (needed for s-pen)
-  // Note that MotionEvent.ACTION_HOVER_MOVE events are delivered to onGenericMotionEvent, not onTouchEvent
+  // Required by View.OnHoverListener but never called (SDLSurface intercepts hover events).
+  // Actual hover handling is in onGenericMotionEvent() below.
   @Override
-  public boolean onHover(View v, MotionEvent event)
+  public boolean onHover(View v, MotionEvent event) { return false; }
+
+  // Pen hover events with button state are delivered to onGenericMotionEvent, not onTouchEvent
+  @Override
+  public boolean onGenericMotionEvent(MotionEvent event)
   {
-    penBtnPressed = event.getButtonState() != 0;
-    return true;
+    Log.v("StylusLabs", "onGenericMotionEvent: action=" + event.getActionMasked()
+        + " source=0x" + Integer.toHexString(event.getSource())
+        + " btnState=" + event.getButtonState()
+        + " toolType=" + event.getToolType(0));
+
+    if((event.getSource() & InputDevice.SOURCE_STYLUS) != 0) {
+      boolean wasPressed = penBtnPressed;
+      penBtnPressed = event.getButtonState() != 0;
+      int t = (int)(event.getEventTime() % Integer.MAX_VALUE);
+      if(penBtnPressed && !wasPressed) {
+        Log.v("StylusLabs", "onGenericMotionEvent: pen button pressed, sending synthetic DOWN");
+        jniTouchEvent(MotionEvent.TOOL_TYPE_STYLUS, 4, MotionEvent.ACTION_DOWN, t,
+            event.getX(), event.getY(), 0, 0, 0);
+      }
+      else if(!penBtnPressed && wasPressed) {
+        Log.v("StylusLabs", "onGenericMotionEvent: pen button released, sending synthetic UP");
+        jniTouchEvent(MotionEvent.TOOL_TYPE_STYLUS, 4, MotionEvent.ACTION_UP, t,
+            event.getX(), event.getY(), 0, 0, 0);
+      }
+      else if(penBtnPressed && event.getAction() == MotionEvent.ACTION_HOVER_MOVE) {
+        jniTouchEvent(MotionEvent.TOOL_TYPE_STYLUS, 4, MotionEvent.ACTION_MOVE, t,
+            event.getX(), event.getY(), 0, 0, 0);
+      }
+    }
+    return super.onGenericMotionEvent(event);
   }
 }
