@@ -553,11 +553,6 @@ ScribbleWidget* MainWindow::createScribbleAreaWidget(Widget* container, Scribble
   statusbar->node->setAttribute("box-anchor", "bottom left");
   statusbar->setMargins(0, 0, scribbleAreaStatusInset.y, scribbleAreaStatusInset.x);
 
-  // hack to make toolbar smaller - alternative would be to set toolbar dimensions in toolbar widget SVG
-  //  instead of toolbutton SVG, then provide a separate mini-toolbar widget (or size arg for createToolbar())
-  statusbar->node->setTransform(Transform2D().scale(0.5));
-  //statusbar->node->setAttr<float>("font-size", 18);  -- set by CSS
-
   statusbar->addWidget(areaWidget->prevPage);
   statusbar->addWidget(areaWidget->pageNumLabel);
   statusbar->addWidget(areaWidget->nextPage);
@@ -790,7 +785,7 @@ void MainWindow::createToolBars()
 #ifdef SCRIBBLE_IAP
       if(!iosIsPaid()) {
         const char* iapButtonSVG = R"(<g class="toolbutton" layout="box">
-          <rect class="background" box-anchor="hfill" width="36" height="42"/>
+          <rect class="background" box-anchor="hfill" width="48" height="52"/>
           <text class="title" style="fill: #1F9FFF" margin="8 8">XXX</text>
         </g>)";
 

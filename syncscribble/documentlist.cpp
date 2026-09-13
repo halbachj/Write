@@ -182,13 +182,11 @@ void DocumentList::createUI()
   msgBar->node->addClass("graybar");
   msgBar->addWidget(new Widget(createTextNode("")));
 
-  // mini-toolbar for changing icon size
+  // Keep document-list controls large enough for a finger, even when overlaid on the list.
   Toolbar* zoomBar = createVertToolbar();
   zoomBar->node->addClass("statusbar");
   zoomBar->node->setAttribute("box-anchor", "bottom right");
   zoomBar->setMargins(0, 6, 6, 0);
-  zoomBar->node->setTransform(Transform2D().scale(0.5));
-
   Button* cbSortName = createCheckBoxMenuItem(_("Name"), "#radiobutton");
   Button* cbSortDate = createCheckBoxMenuItem(_("Last Modified"), "#radiobutton");
   auto sortUpdate = [=](){
