@@ -12,6 +12,12 @@ On supported Android styluses, set **Input > Pen button tool** to **Tool menu**.
 
 The menu provides Eraser, Select, Insert Space, Bookmark, and Undo. Tool choices become the active tool; Undo runs the existing document Undo command.
 
+## PDF Import ##
+
+Use **Document > Import PDF...** to create a new Write document from a PDF. Imported pages are converted to SVG vectors, with text emitted as paths for consistent appearance across devices. Images already present in a PDF remain images; Write does not rasterize the page as a whole.
+
+Imported PDF content is an immutable background layer. Draw and annotate normally above it, and use Write's existing page controls to insert editable handwritten pages anywhere in the document. Save the result as a Write document and export a combined PDF when needed; importing does not modify the original PDF file.
+
 
 ## Building ##
 

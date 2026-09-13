@@ -84,6 +84,7 @@ public:
   void hideBookmarks();
   void hideClippings();
   void insertDocument();
+  void importPdf();
   void penSelected(int penindex);
   void closeDocs(const FSPath& path);
   void maybeQuit();

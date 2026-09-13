@@ -4,6 +4,7 @@
 #include "scribblesync.h"
 #include "strokebuilder.h"
 #include "scribbleapp.h"
+#include "pdfimport.h"
 
 
 ScribbleDoc::ScribbleDoc(ScribbleApp* parent, ScribbleConfig* _cfg, ScribbleMode* _mode)
@@ -174,6 +175,37 @@ Image ScribbleDoc::extractThumbnail(const char* filename)
     }
   }
   return Image(0,0);
+}
+
+bool ScribbleDoc::importPdf(const char* filename, std::string* error)
+{
+  std::vector<Page*> pages;
+  if(!importPdfPages(filename, &pages, error))
+    return false;
+
+  Document* newdoc = new Document();
+  for(Page* page : pages)
+    newdoc->insertPage(page);
+
+  closeDocument();
+  document = newdoc;
+  history = document->history;
+  cfg = new ScribbleConfig(globalCfg);
+  loadConfig(false);
+  for(ScribbleArea* view : views) {
+    view->setPageNum(0);
+    view->updateContentDim();
+    view->gotoPos(0, Point(-10, -10), false);
+  }
+  pageSizeChanged();
+  if(scribbleMode)
+    ghostPage.reset(generatePage(INT_MAX));
+  fileLastMod = 0;
+  uiChanged(UIState::SetDoc);
+  document->bookmarksDirty = false;
+  app->repaintBookmarks(true);
+  doRefresh();
+  return true;
 }
 
 Document::loadresult_t ScribbleDoc::openDocument(const char* filename, bool delayload)

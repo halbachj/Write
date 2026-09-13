@@ -1430,6 +1430,20 @@ void ScribbleApp::insertDocument()
     messageBox(Warning, _("Error inserting document"), fstring(_("An error occured opening %s"), docDisplayName(filename).c_str()));
 }
 
+void ScribbleApp::importPdf()
+{
+  std::string filename = execDocumentList(DocumentList::CHOOSE_DOC, "pdf");
+  if(filename.empty() || !maybeSave())
+    return;
+
+  std::string error;
+  if(activeDoc()->importPdf(filename.c_str(), &error))
+    onLoadFile("");
+  else
+    messageBox(Warning, _("Error importing PDF"),
+        fstring(_("Could not import %s: %s"), docDisplayName(filename).c_str(), error.c_str()));
+}
+
 std::string ScribbleApp::execDocumentList(int mode, const char* exts, bool cancelable)
 {
 #if PLATFORM_IOS

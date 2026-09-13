@@ -69,6 +69,7 @@ public:
   Action* actionPaste;
   Action* actionDupSel;
   Action* actionInsertDocument;
+  Action* actionImportPdf;
   Action* actionSave;
   Action* actionPage_Setup;
   Action* actionUndo;

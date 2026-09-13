@@ -14,6 +14,7 @@ SOURCES = \
   strokebuilder.cpp \
   element.cpp \
   page.cpp \
+  pdfimport.cpp \
   syncundo.cpp \
   selection.cpp \
   document.cpp \
@@ -73,6 +74,14 @@ TOPDIR = syncscribble
 # -I and -isystem include paths
 INC = . .. ../nanovgXC/src ../nanovgXC/glad
 INCSYS = ../pugixml/src ../stb
+
+# MuPDF is linked as static archives so PDF import can use its public headers
+# without adding a runtime library dependency.
+MUPDF_ROOT ?= ../mupdf
+MUPDF_BUILD ?= release
+MUPDF_OUT = $(MUPDF_ROOT)/build/$(MUPDF_BUILD)
+MUPDF_LIBS = $(MUPDF_OUT)/libmupdf.a $(MUPDF_OUT)/libmupdf-third.a
+MUPDF_LD ?= ld
 
 MAJORVER := 3
 MINORVER := 1
@@ -242,7 +251,7 @@ SOURCES += android/androidhelper.cpp
 # SDLActivity is hardcoded to load "libmain.so"
 LOCAL_MODULE := main
 
-ALL_INC := $(INC) $(INCSYS) ../SDL/include
+ALL_INC := $(INC) $(INCSYS) ../SDL/include ../mupdf/include
 LOCAL_C_INCLUDES := $(addprefix $(LOCAL_PATH)/, $(ALL_INC))
 
 LOCAL_CFLAGS := $(addprefix -D, $(DEFS))
@@ -250,6 +259,20 @@ LOCAL_CPPFLAGS := -std=c++14 -Wno-unused -Wno-error=format-security
 
 LOCAL_SRC_FILES := $(addprefix $(LOCAL_PATH)/, $(SOURCES))
 LOCAL_SHARED_LIBRARIES := SDL2
+LOCAL_STATIC_LIBRARIES := \
+  mupdf_core \
+  mupdf_thirdparty_freetype \
+  mupdf_thirdparty_gumbo \
+  mupdf_thirdparty_harfbuzz \
+  mupdf_thirdparty_jbig2dec \
+  mupdf_thirdparty_lcms2 \
+  mupdf_thirdparty_libjpeg \
+  mupdf_thirdparty_mujs \
+  mupdf_thirdparty_openjpeg \
+  mupdf_thirdparty_zlib \
+  mupdf_thirdparty_brotli \
+  mupdf_thirdparty_cmarkgfm \
+  mupdf_thirdparty_extract
 # libandroid needed for ANativeWindow_* fns
 LOCAL_LDLIBS := -lGLESv3 -llog -ljnigraphics -landroid
 
@@ -270,6 +293,7 @@ include Makefile.wasm
 else
 
 SOURCES += linux/linuxtablet.c ../nanovgXC/glad/glad.c
+INCSYS += $(MUPDF_ROOT)/include
 DEFS += SCRIBBLE_TEST_PATH='"$(CURDIR)/../scribbletest"'
 DEBUG ?= 0
 USE_SYSTEM_SDL ?= 0
@@ -291,7 +315,10 @@ endif
 # must use this instead of just -lpthread so the defines needed by force_glibc.h are created
 CFLAGS = -pthread
 # X11 and Xi needed for linuxtablet.c
-LIBS += -pthread -ldl -lX11 -lXi
+LIBS += -Wl,--start-group $(MUPDF_LIBS) -Wl,--end-group -pthread -ldl -lX11 -lXi -lm
+
+$(MUPDF_LIBS):
+	$(MAKE) -C $(MUPDF_ROOT) build=$(MUPDF_BUILD) shared=no HAVE_LIBCRYPTO=no LD=$(MUPDF_LD) libs
 
 # distribution package
 TGZ = write$(GITCOUNT).tar.gz
@@ -305,6 +332,10 @@ DISTRES = \
   ../scribbleres/linux/INSTALL
 
 include Makefile.unix
+
+# Makefile.unix owns the executable rule; add the static archives as explicit
+# prerequisites so a clean checkout builds MuPDF before linking Write.
+$(TGT): $(MUPDF_LIBS)
 
 # chroot build enviroment for Linux releases (.symver trick is no longer viable):
 

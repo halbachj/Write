@@ -13,6 +13,7 @@ class ScribbleDoc
 #ifdef SCRIBBLE_TEST
   friend class ScribbleTest;
 #endif
+
   friend class UndoHistory; // for syncing; hopefully only temporary
   friend class LinkDialog;
   friend class ScribbleArea;
@@ -65,6 +66,7 @@ public:
 
   static bool deleteDocument(const char* filename);
   static Image extractThumbnail(const char* filename);
+  bool importPdf(const char* filename, std::string* error);
   Document::loadresult_t insertDocument(IOStream* strm);
   const char* fileName() const { return document->fileName(); }
 
@@ -115,4 +117,3 @@ public:
 };
 
 #endif
-

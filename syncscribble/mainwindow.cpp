@@ -150,6 +150,7 @@ void MainWindow::refreshCommonUI(ScribbleDoc* doc, const UIState* uiState)
   actionNew_Page_Before->setEnabled(!uiState->rxOnly);
   actionSelect_Pages->setEnabled(!uiState->rxOnly);
   actionInsertDocument->setEnabled(!uiState->rxOnly);
+  actionImportPdf->setEnabled(!uiState->rxOnly);
   // change title button icon to a cloud when connected
   titleButton->setIcon(uiState->syncActive ? swbIcon : appIcon);
 
@@ -1005,6 +1006,7 @@ void MainWindow::setupActions()
       "Insert Image...", ":/icons/ic_menu_add_pic.svg", "", SLOT(insertImage()));
   // insert pages from another document
   actionInsertDocument = createAction("actionInsertDocument", "Insert Document...", "", "", SLOT(insertDocument()));
+  actionImportPdf = createAction("actionImportPdf", "Import PDF...", "", "", SLOT(importPdf()));
   actionShow_Clippings = createAction("actionShow_Clippings",
       "Clippings", ":/icons/ic_menu_drawer.svg", "Ctrl+H", [this](){ toggleClippings(); });
   actionShow_Clippings->setCheckable(true);
@@ -1231,6 +1233,7 @@ void MainWindow::setupActions()
   docmenu->addAction(actionRevert);
   docmenu->addAction(actionSave_As);
   docmenu->addAction(actionInsertDocument);
+  docmenu->addAction(actionImportPdf);
 #if PLATFORM_MOBILE
   docmenu->addAction(actionSend_Page);
   docmenu->addAction(actionSend_HTML);

@@ -94,9 +94,89 @@
               url = "https://github.com/nothings/stb";
               rev = "f75e8d1cad7d90d72ef7a4661f1b994ef78b4e31";
             };
+            mupdf = {
+              url = "https://github.com/ArtifexSoftware/mupdf";
+              rev = "0815371613713ba25acab00c7b7dac3b43e4d768";
+              submodules = {
+                "thirdparty/brotli" = {
+                  url = "https://github.com/ArtifexSoftware/thirdparty-brotli";
+                  rev = "2523f3314501aa5c90e561922b2e668b3ccee26e";
+                };
+                "thirdparty/cmark-gfm" = {
+                  url = "https://github.com/ArtifexSoftware/thirdparty-cmark-gfm";
+                  rev = "74e0f5b6b62bbdd1e262c92f4bb2c6c871c6307e";
+                };
+                "thirdparty/extract" = {
+                  url = "https://github.com/ArtifexSoftware/extract";
+                  rev = "3f9aa0a4d58d6ad3fc9bba27d7e25b3d0462776a";
+                };
+                "thirdparty/freetype" = {
+                  url = "https://github.com/ArtifexSoftware/thirdparty-freetype2";
+                  rev = "0a0221a1347e2f1e07c395263540026e9a0aa7c7";
+                  submodules = {
+                    "subprojects/dlg" = {
+                      url = "https://github.com/nyorain/dlg";
+                      rev = "395ccad2c1e0daae535c4d20bb0a3f2424648e17";
+                    };
+                  };
+                };
+                "thirdparty/gumbo-parser" = {
+                  url = "https://github.com/ArtifexSoftware/thirdparty-gumbo-parser";
+                  rev = "0822f715a5a6850d9910fbe61c9efecdc5508d6a";
+                };
+                "thirdparty/harfbuzz" = {
+                  url = "https://github.com/ArtifexSoftware/thirdparty-harfbuzz";
+                  rev = "c28ba35a1e6dc4b6b32e2b1d11fd2a408f6c86bb";
+                };
+                "thirdparty/jbig2dec" = {
+                  url = "https://github.com/ArtifexSoftware/jbig2dec";
+                  rev = "dc15c39bbbddc90f79c14563d2eb5a794106be8f";
+                };
+                "thirdparty/lcms2" = {
+                  url = "https://github.com/ArtifexSoftware/thirdparty-lcms2";
+                  rev = "d69c64417c4a33a4629957fc0e08f4f4c5abcc3d";
+                };
+                "thirdparty/libjpeg" = {
+                  url = "https://github.com/ArtifexSoftware/thirdparty-libjpeg";
+                  rev = "627faae398468d5d11e3d694dc325432f734b5c4";
+                };
+                "thirdparty/mujs" = {
+                  url = "https://github.com/ArtifexSoftware/mujs";
+                  rev = "2c61a7bed7e7625c03c6e82e644a711ac4471c1e";
+                };
+                "thirdparty/openjpeg" = {
+                  url = "https://github.com/ArtifexSoftware/thirdparty-openjpeg";
+                  rev = "957029eb875eee1118743f200cb86da9d8289de2";
+                };
+                "thirdparty/zlib" = {
+                  url = "https://github.com/ArtifexSoftware/thirdparty-zlib";
+                  rev = "da607da739fa6047df13e66a2af6b8bec7c2a498";
+                };
+              };
+            };
           };
 
-          fetchSubmodule = args: builtins.fetchGit (args // { shallow = true; });
+          fetchSubmodule =
+            args:
+            let
+              source = builtins.fetchGit ((builtins.removeAttrs args [ "submodules" ]) // { shallow = true; });
+              nestedSubmodules = args.submodules or { };
+            in
+            if nestedSubmodules == { } then
+              source
+            else
+              pkgs.runCommand "${baseNameOf source}-source" { } (
+                ''
+                  cp -r ${source} $out
+                  chmod -R u+w $out
+                ''
+                + lib.concatMapStringsSep "\n" (path: ''
+                  rm -rf "$out/${path}"
+                  mkdir -p "$(dirname "$out/${path}")"
+                  cp -r "${fetchSubmodule nestedSubmodules.${path}}" "$out/${path}"
+                  chmod -R u+w "$out/${path}"
+                '') (builtins.attrNames nestedSubmodules)
+              );
           fetchedSubmodules = lib.mapAttrs (_: fetchSubmodule) submodules;
           # Android's SDL build files do not exist at the superproject's Windows
           # SDL gitlink. This is a separate, immutable Android build dependency,
@@ -226,10 +306,12 @@
 
               nativeBuildInputs = [
                 pkgs.gnumake
+                pkgs.binutils
                 pkgs.pkg-config
                 pkgs.patchelf
                 pkgs.xxd
                 pkgs.gzip
+                pkgs.unzip
                 pkgs.python3 # embed.py
               ];
               buildInputs = [
@@ -436,6 +518,7 @@
                   "pugixml/*"
                   "miniz/*"
                   "stb/*"
+                  "mupdf/*"
                   # legacy Xcode project metadata (incremental onboarding)
                   "xcode/*"
                   # legacy app resources & scripts are onboarded incrementally;
@@ -499,6 +582,8 @@
             pkgs.python3
             pkgs.xxd
             pkgs.gzip
+            pkgs.unzip
+            pkgs.gperf
             pkgs.patchelf
             # developer utilities
             pkgs.git
