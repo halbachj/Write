@@ -13,7 +13,7 @@
 
 ## 3. Calculator UI
 
-- [ ] 3.1 Add a modal calculator dialog (expression field, operation selector, variable/equation fields, result/error area, Run/Cancel/Close) and a document menu command; verify it opens and closes without changing the note (ink, undo, save/reload unchanged).
+- [x] 3.1 Add a modal calculator dialog (expression field, operation selector, variable/equation fields, result/error area, Run/Cancel/Close) and a document menu command; verify it opens and closes without changing the note (ink, undo, save/reload unchanged).
 - [ ] 3.2 Run computation on the CAS worker off the UI/input thread with the input-size and timeout behavior; verify the UI stays responsive during a long operation and reports a timeout.
 - [ ] 3.3 Present each operation and error class clearly in the running desktop build; verify `undef`/unsupported show an explicit message rather than a partial result, and that `infinity`-style outputs are labelled as such.
 

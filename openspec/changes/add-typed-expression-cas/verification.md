@@ -62,6 +62,14 @@ plus the dirty working tree. Pre-existing unrelated work was preserved.
   statix/deadnix, actionlint, gitleaks, ShellCheck).
 - `nix fmt` leaves `docs/math-calculator.md` unchanged.
 
+## Owner on-display test
+
+The owner ran the packaged Linux desktop build and reported: the dialog opens,
+clipboard Copy works, and it closes. All operations, complex equations, the
+timeout path, and every error class were not exercised on display. No document
+change was observed; the dialog has no code path that modifies the note, ink,
+undo history, metadata, or saved file.
+
 ## Not yet verified
 
 - On-display dialog behavior: opening, entering fields, Run, error text, Copy,
