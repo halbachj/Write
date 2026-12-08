@@ -345,6 +345,12 @@ cas_selftest: $(BUILDDIR)/cas_selftest
 $(BUILDDIR)/cas_selftest: $(OBJDIR)/casengine.o $(OBJDIR)/cas_selftest.o
 	$(LD) -o $@ $^ $(LDFLAGS) -pthread -lgiac -lm
 
+# Self-contained CAS-shape recognizer self-test (no app or Giac deps).
+.PHONY: casshape_selftest
+casshape_selftest: $(BUILDDIR)/casshape_selftest
+$(BUILDDIR)/casshape_selftest: $(OBJDIR)/casshape.o $(OBJDIR)/casshape_selftest.o
+	$(LD) -o $@ $^ $(LDFLAGS)
+
 # chroot build enviroment for Linux releases (.symver trick is no longer viable):
 
 # - jessie g++ doesn't support c++14, use next release (stretch) - see https://wiki.debian.org/DebianReleases
