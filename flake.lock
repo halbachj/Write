@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "android-sdl": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1727283935,
+        "narHash": "sha256-awAK0Wd6U0ikmqpzbTdYZxqACYFIsRkCvoH4xmBzET4=",
+        "ref": "refs/heads/main",
+        "rev": "0794cabc4e12cb0bdde2c8ff7f390f999a671c4a",
+        "revCount": 4398,
+        "type": "git",
+        "url": "https://github.com/pbsurf/SDL"
+      },
+      "original": {
+        "rev": "0794cabc4e12cb0bdde2c8ff7f390f999a671c4a",
+        "type": "git",
+        "url": "https://github.com/pbsurf/SDL"
+      }
+    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -32,6 +49,278 @@
         "owner": "numtide",
         "repo": "flake-utils",
         "type": "github"
+      }
+    },
+    "freetype-dlg": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1753008867,
+        "narHash": "sha256-XcYU3q8ra9iZpk+h/l/uahBM81OtW9KjvWJPEGfM0Dw=",
+        "ref": "refs/heads/main",
+        "rev": "395ccad2c1e0daae535c4d20bb0a3f2424648e17",
+        "revCount": 153,
+        "type": "git",
+        "url": "https://github.com/nyorain/dlg"
+      },
+      "original": {
+        "rev": "395ccad2c1e0daae535c4d20bb0a3f2424648e17",
+        "type": "git",
+        "url": "https://github.com/nyorain/dlg"
+      }
+    },
+    "miniz": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1543541009,
+        "narHash": "sha256-u9TcCvrFcZhmwroXpHTBqJNeVtYVev4kiZwnVnvphJ8=",
+        "ref": "refs/heads/master",
+        "rev": "336fca3bd497d0c10e156b9ed08468d32bfeef94",
+        "revCount": 108,
+        "type": "git",
+        "url": "https://github.com/richgel999/miniz"
+      },
+      "original": {
+        "rev": "336fca3bd497d0c10e156b9ed08468d32bfeef94",
+        "type": "git",
+        "url": "https://github.com/richgel999/miniz"
+      }
+    },
+    "mupdf": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1789150662,
+        "narHash": "sha256-Ex5d08n/ouXwhKDocsxOGNDFWnw2SwvEiE3/UOYfCDo=",
+        "ref": "refs/heads/master",
+        "rev": "0815371613713ba25acab00c7b7dac3b43e4d768",
+        "revCount": 12982,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/mupdf"
+      },
+      "original": {
+        "rev": "0815371613713ba25acab00c7b7dac3b43e4d768",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/mupdf"
+      }
+    },
+    "mupdf-brotli": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1775481813,
+        "narHash": "sha256-79IZMX7KJvQdqTRhQ/5XnoNWr5qenN2FYuO8rLiAo64=",
+        "ref": "refs/heads/master",
+        "rev": "2523f3314501aa5c90e561922b2e668b3ccee26e",
+        "revCount": 1475,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-brotli"
+      },
+      "original": {
+        "rev": "2523f3314501aa5c90e561922b2e668b3ccee26e",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-brotli"
+      }
+    },
+    "mupdf-cmark-gfm": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1780346466,
+        "narHash": "sha256-fXW3asirwh1sps5JHZ8cpeTNI6cvALMs293NSPO3H30=",
+        "ref": "refs/heads/master",
+        "rev": "74e0f5b6b62bbdd1e262c92f4bb2c6c871c6307e",
+        "revCount": 2781,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-cmark-gfm"
+      },
+      "original": {
+        "rev": "74e0f5b6b62bbdd1e262c92f4bb2c6c871c6307e",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-cmark-gfm"
+      }
+    },
+    "mupdf-extract": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1785231091,
+        "narHash": "sha256-+fSBArKBHQc3iDTjyA6adJjz80nXmQBdASJeHTm83D0=",
+        "ref": "refs/heads/master",
+        "rev": "3f9aa0a4d58d6ad3fc9bba27d7e25b3d0462776a",
+        "revCount": 180,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/extract"
+      },
+      "original": {
+        "rev": "3f9aa0a4d58d6ad3fc9bba27d7e25b3d0462776a",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/extract"
+      }
+    },
+    "mupdf-freetype": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1774192030,
+        "narHash": "sha256-qmgJK9D60Ol5prUpsLzS+zY8WTPV2bfCoHX3lajAJ4Y=",
+        "ref": "refs/heads/master",
+        "rev": "0a0221a1347e2f1e07c395263540026e9a0aa7c7",
+        "revCount": 8498,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-freetype2"
+      },
+      "original": {
+        "rev": "0a0221a1347e2f1e07c395263540026e9a0aa7c7",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-freetype2"
+      }
+    },
+    "mupdf-gumbo-parser": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786638547,
+        "narHash": "sha256-w3iOBOTLMbysC7yA8yDIEWI/qrGDZ7jk1y1gzTUP1Jo=",
+        "ref": "refs/heads/master",
+        "rev": "0822f715a5a6850d9910fbe61c9efecdc5508d6a",
+        "revCount": 501,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-gumbo-parser"
+      },
+      "original": {
+        "rev": "0822f715a5a6850d9910fbe61c9efecdc5508d6a",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-gumbo-parser"
+      }
+    },
+    "mupdf-harfbuzz": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1781571263,
+        "narHash": "sha256-IyhFh0KywA8MWhGDS5Y9K8RYE2i1GPFF7B5b/74UxfA=",
+        "ref": "refs/heads/master",
+        "rev": "c28ba35a1e6dc4b6b32e2b1d11fd2a408f6c86bb",
+        "revCount": 20475,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-harfbuzz"
+      },
+      "original": {
+        "rev": "c28ba35a1e6dc4b6b32e2b1d11fd2a408f6c86bb",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-harfbuzz"
+      }
+    },
+    "mupdf-jbig2dec": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1781618222,
+        "narHash": "sha256-2UVN/Gmwra7Dm9LDZ8LQQZniK/5JCS+S4CuPReVrFmM=",
+        "ref": "refs/heads/master",
+        "rev": "dc15c39bbbddc90f79c14563d2eb5a794106be8f",
+        "revCount": 911,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/jbig2dec"
+      },
+      "original": {
+        "rev": "dc15c39bbbddc90f79c14563d2eb5a794106be8f",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/jbig2dec"
+      }
+    },
+    "mupdf-lcms2": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1781813380,
+        "narHash": "sha256-RcfNbvo9k5LV8Gkq0DtMoi4V4pi6cIsjrxc+VgVuLy4=",
+        "ref": "refs/heads/master",
+        "rev": "d69c64417c4a33a4629957fc0e08f4f4c5abcc3d",
+        "revCount": 1444,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-lcms2"
+      },
+      "original": {
+        "rev": "d69c64417c4a33a4629957fc0e08f4f4c5abcc3d",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-lcms2"
+      }
+    },
+    "mupdf-libjpeg": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1780613338,
+        "narHash": "sha256-RordP/tH/wB/NCoAspkrLcmvy4bV3P3w80D/YvuO+1Y=",
+        "ref": "refs/heads/master",
+        "rev": "627faae398468d5d11e3d694dc325432f734b5c4",
+        "revCount": 26,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-libjpeg"
+      },
+      "original": {
+        "rev": "627faae398468d5d11e3d694dc325432f734b5c4",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-libjpeg"
+      }
+    },
+    "mupdf-mujs": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1786449688,
+        "narHash": "sha256-vKnUGy4ONQ5s9/sR7qWBKCemK0TzsoRho1N6QxkS7kQ=",
+        "ref": "refs/heads/master",
+        "rev": "2c61a7bed7e7625c03c6e82e644a711ac4471c1e",
+        "revCount": 789,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/mujs"
+      },
+      "original": {
+        "rev": "2c61a7bed7e7625c03c6e82e644a711ac4471c1e",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/mujs"
+      }
+    },
+    "mupdf-openjpeg": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1780595479,
+        "narHash": "sha256-qGO0Sc7hs7iKj9m9CROU6+dMPsuH4fFt+vY3oMu1Vw0=",
+        "ref": "refs/heads/master",
+        "rev": "957029eb875eee1118743f200cb86da9d8289de2",
+        "revCount": 33,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-openjpeg"
+      },
+      "original": {
+        "rev": "957029eb875eee1118743f200cb86da9d8289de2",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-openjpeg"
+      }
+    },
+    "mupdf-zlib": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1771333279,
+        "narHash": "sha256-Sthd9RsydSLaITNlBp6g1X35WKZdS4h7gr0QhRqdGoI=",
+        "ref": "refs/heads/master",
+        "rev": "da607da739fa6047df13e66a2af6b8bec7c2a498",
+        "revCount": 1016,
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-zlib"
+      },
+      "original": {
+        "rev": "da607da739fa6047df13e66a2af6b8bec7c2a498",
+        "type": "git",
+        "url": "https://github.com/ArtifexSoftware/thirdparty-zlib"
+      }
+    },
+    "nanovgxc": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1768782018,
+        "narHash": "sha256-ykNpJ0ey0LAjgCGIzsnE8/DWYPvwTu6sEYIWh6roY28=",
+        "ref": "refs/heads/master",
+        "rev": "dce4a2cc5ddece35bafd5a0cd7d917113981837e",
+        "revCount": 49,
+        "type": "git",
+        "url": "https://github.com/styluslabs/nanovgXC"
+      },
+      "original": {
+        "rev": "dce4a2cc5ddece35bafd5a0cd7d917113981837e",
+        "type": "git",
+        "url": "https://github.com/styluslabs/nanovgXC"
       }
     },
     "nixpkgs": {
@@ -101,12 +390,86 @@
         "type": "github"
       }
     },
+    "pugixml": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1490159179,
+        "narHash": "sha256-vNnQ/DPOSJsNAL53rS65/EVF4XiVFgzL0+9ieNybkiY=",
+        "ref": "refs/heads/master",
+        "rev": "101f32884f794130d16b8c663883528caefd5b7f",
+        "revCount": 1367,
+        "type": "git",
+        "url": "https://github.com/zeux/pugixml"
+      },
+      "original": {
+        "rev": "101f32884f794130d16b8c663883528caefd5b7f",
+        "type": "git",
+        "url": "https://github.com/zeux/pugixml"
+      }
+    },
     "root": {
       "inputs": {
+        "android-sdl": "android-sdl",
         "flake-utils": "flake-utils",
+        "freetype-dlg": "freetype-dlg",
+        "miniz": "miniz",
+        "mupdf": "mupdf",
+        "mupdf-brotli": "mupdf-brotli",
+        "mupdf-cmark-gfm": "mupdf-cmark-gfm",
+        "mupdf-extract": "mupdf-extract",
+        "mupdf-freetype": "mupdf-freetype",
+        "mupdf-gumbo-parser": "mupdf-gumbo-parser",
+        "mupdf-harfbuzz": "mupdf-harfbuzz",
+        "mupdf-jbig2dec": "mupdf-jbig2dec",
+        "mupdf-lcms2": "mupdf-lcms2",
+        "mupdf-libjpeg": "mupdf-libjpeg",
+        "mupdf-mujs": "mupdf-mujs",
+        "mupdf-openjpeg": "mupdf-openjpeg",
+        "mupdf-zlib": "mupdf-zlib",
+        "nanovgxc": "nanovgxc",
         "nixpkgs": "nixpkgs",
         "pre-commit-hooks": "pre-commit-hooks",
-        "treefmt-nix": "treefmt-nix"
+        "pugixml": "pugixml",
+        "sdl-win": "sdl-win",
+        "stb": "stb",
+        "treefmt-nix": "treefmt-nix",
+        "ugui": "ugui",
+        "ulib": "ulib",
+        "usvg": "usvg"
+      }
+    },
+    "sdl-win": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1639217156,
+        "narHash": "sha256-09kX2qZMEe7lQhE8E3C9ddjpXhJT48SR3ZqgracOhWo=",
+        "ref": "refs/heads/main",
+        "rev": "bf28970b2db9844277794174b2fa87e25c9a9862",
+        "revCount": 4398,
+        "type": "git",
+        "url": "https://github.com/pbsurf/SDL"
+      },
+      "original": {
+        "rev": "bf28970b2db9844277794174b2fa87e25c9a9862",
+        "type": "git",
+        "url": "https://github.com/pbsurf/SDL"
+      }
+    },
+    "stb": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1722227945,
+        "narHash": "sha256-koprbFMmNrqpGZmL9d6yRFLUtbSFtGSKNxxadABFYuQ=",
+        "ref": "refs/heads/master",
+        "rev": "f75e8d1cad7d90d72ef7a4661f1b994ef78b4e31",
+        "revCount": 2191,
+        "type": "git",
+        "url": "https://github.com/nothings/stb"
+      },
+      "original": {
+        "rev": "f75e8d1cad7d90d72ef7a4661f1b994ef78b4e31",
+        "type": "git",
+        "url": "https://github.com/nothings/stb"
       }
     },
     "systems": {
@@ -140,6 +503,57 @@
         "owner": "numtide",
         "repo": "treefmt-nix",
         "type": "github"
+      }
+    },
+    "ugui": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1782246087,
+        "narHash": "sha256-16H65rvL13KH1E12DVuygYfw5jaMcqgCFQbZbZpHTjw=",
+        "ref": "refs/heads/master",
+        "rev": "7a8c0f5e341bba752486d3d04be193e89519f2c8",
+        "revCount": 61,
+        "type": "git",
+        "url": "https://github.com/styluslabs/ugui"
+      },
+      "original": {
+        "rev": "7a8c0f5e341bba752486d3d04be193e89519f2c8",
+        "type": "git",
+        "url": "https://github.com/styluslabs/ugui"
+      }
+    },
+    "ulib": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1772835701,
+        "narHash": "sha256-vwPIjGevJlar316A4orhv/rWM/h5z9zb25JE4AP3SJg=",
+        "ref": "refs/heads/master",
+        "rev": "e3d789ed09d1e04a06bf415af35c802715c70aa0",
+        "revCount": 29,
+        "type": "git",
+        "url": "https://github.com/styluslabs/ulib"
+      },
+      "original": {
+        "rev": "e3d789ed09d1e04a06bf415af35c802715c70aa0",
+        "type": "git",
+        "url": "https://github.com/styluslabs/ulib"
+      }
+    },
+    "usvg": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1768093069,
+        "narHash": "sha256-RBfeOHdTbCk0eHkMOEJBBduevgCvPE17Jyi/5OwyNPg=",
+        "ref": "refs/heads/master",
+        "rev": "d086784ad5b8879f8000e22d7916e425917f75ac",
+        "revCount": 29,
+        "type": "git",
+        "url": "https://github.com/styluslabs/usvg"
+      },
+      "original": {
+        "rev": "d086784ad5b8879f8000e22d7916e425917f75ac",
+        "type": "git",
+        "url": "https://github.com/styluslabs/usvg"
       }
     }
   },
