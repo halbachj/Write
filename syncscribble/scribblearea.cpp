@@ -2,6 +2,8 @@
 
 #include "casshape.h"
 #include "usvg/svgpainter.h"
+
+#include <algorithm>
 #include "scribbledoc.h"
 #include "scribbleapp.h"
 #include "scribblewidget.h"
@@ -1918,8 +1920,29 @@ void ScribbleArea::detectCasShape(Element* stroke)
   }
 
   CasShapeResult result = recognizeCasShape(shape);
-  if(result.matched)
-    app->showCasPrompt();
+  if(!result.matched || !scribbleDoc || !currPage)
+    return;
+
+  ScribbleDoc* doc = scribbleDoc;
+  Page* page = currPage;
+  app->showCasPrompt(this, [doc, page, result]() {
+    if(!doc->document || std::find(doc->document->pages.begin(), doc->document->pages.end(), page) == doc->document->pages.end())
+      return;
+    if(!page->contentNode)
+      return;
+    SvgRect* box = new SvgRect(Rect::ltrb(result.left, result.top, result.right, result.bottom));
+    box->setAttribute("fill", "#aaaaaa");
+    box->setAttribute("fill-opacity", "0.18");
+    box->setAttribute("stroke", "none");
+    box->addClass("cas-section-box");
+    page->contentNode->addChild(box, page->contentNode->firstChild());
+  });
+}
+
+ScribbleArea::~ScribbleArea()
+{
+  if(app)
+    app->forgetCasPrompt(this);
 }
 
 void ScribbleArea::doReleaseEvent(const InputEvent& event)

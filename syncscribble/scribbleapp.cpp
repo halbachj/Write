@@ -2726,8 +2726,10 @@ void ScribbleApp::dismissNotify()
     notifyBar->setVisible(false);
 }
 
-void ScribbleApp::showCasPrompt()
+void ScribbleApp::showCasPrompt(ScribbleArea* owner, std::function<void()> onConfirm)
 {
+  casPromptOwner = owner;
+  casPromptConfirm = std::move(onConfirm);
   if(!casPromptBar) {
     casPromptBar = createToolbar();
     casPromptBar->node->removeClass("toolbar");
@@ -2736,8 +2738,10 @@ void ScribbleApp::showCasPrompt()
 
     Button* createBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_accept.svg"), _("Create"), true);
     createBtn->onClicked = [this]() {
-      showNotify(_("CAS section creation is coming in the next step."));
+      std::function<void()> confirm = casPromptConfirm;
       dismissCasPrompt();
+      if(confirm)
+        confirm();
     };
     Button* dismissBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_cancel.svg"), _("Dismiss"), true);
     dismissBtn->onClicked = [this]() { dismissCasPrompt(); };
@@ -2754,6 +2758,8 @@ void ScribbleApp::showCasPrompt()
   casPromptTimer = gui->setTimer(8000, win, casPromptTimer, [this]() {
     if(casPromptBar)
       casPromptBar->setVisible(false);
+    casPromptOwner = NULL;
+    casPromptConfirm = std::function<void()>();
     casPromptTimer = NULL;
     return 0;
   });
@@ -2767,6 +2773,14 @@ void ScribbleApp::dismissCasPrompt()
     gui->removeTimer(casPromptTimer);
     casPromptTimer = NULL;
   }
+  casPromptOwner = NULL;
+  casPromptConfirm = std::function<void()>();
+}
+
+void ScribbleApp::forgetCasPrompt(ScribbleArea* owner)
+{
+  if(casPromptOwner == owner)
+    dismissCasPrompt();
 }
 
 // update check

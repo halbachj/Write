@@ -80,8 +80,9 @@ public:
   void insertImage(Image image, bool fromintent = false);
   void showNotify(const std::string& msg, int level = 1);
   void dismissNotify();
-  void showCasPrompt();
+  void showCasPrompt(ScribbleArea* owner, std::function<void()> onConfirm);
   void dismissCasPrompt();
+  void forgetCasPrompt(ScribbleArea* owner);
   void appSuspending();
   void hideBookmarks();
   void hideClippings();
@@ -249,6 +250,8 @@ private:
   Toolbar* casPromptBar = NULL;
   TextBox* casPromptText = NULL;
   Timer* casPromptTimer = NULL;
+  ScribbleArea* casPromptOwner = NULL;
+  std::function<void()> casPromptConfirm;
   Timer* autoSaveTimer = NULL;
   std::string syncSession;  // session cookie
 

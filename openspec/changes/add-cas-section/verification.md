@@ -56,13 +56,29 @@ input path.
 Verified: `element`, `scribblearea`, `scribbleapp`, and `casshape` compile;
 `nix build .#write-linux` produced
 `/nix/store/dp1c8h59p7gi9lr3vl2k3141jw8qc7nn-write-3.1.0`, and the binary starts
-headless (`Write r`, `nvg2: 6 x 2 threads`). On-display behavior (draw the shape
-→ prompt; Dismiss → nothing; Create → notification) awaits the owner.
+headless (`Write r`, `nvg2: 6 x 2 threads`). The owner tested it on display and
+reported "works": the prompt appears, Dismiss leaves the stroke as ink and
+creates nothing, and Create showed the stub notification.
 
 The package source now uses a filtered `builtins.path` (openspec, future_plans,
 docs, and editor/config trees excluded at the input), so documentation edits no
 longer change the build derivation; the same `drvPath` was observed before and
 after a temporary doc edit. This build-source change needs owner review.
+
+## Stage 2.1: section box on confirm
+
+On Create, the prompt callback inserts a translucent `SvgRect` (fill `#aaaaaa`,
+opacity 0.18, class `cas-section-box`) covering the matched stroke's AABB, before
+the page's first content child so it sits behind the ink. The drawn shape remains.
+Dismiss creates nothing. The callback verifies the captured page still belongs to
+the document before inserting. The prompt callback is cleared if the owning
+`ScribbleArea` is destroyed, avoiding a dangling callback.
+
+The packaged build `nix build .#write-linux` produced
+`/nix/store/bynw9lpzmv98nc5i1lbcnljkwscqjcvc-write-3.1.0` and starts headless.
+
+Still open: on-display verification of the box; persistence metadata (2.2) and
+undo (2.3) are not implemented; the box currently saves only as a plain SVG rect.
 
 ## Not yet verified
 

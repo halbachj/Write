@@ -45,6 +45,7 @@ class ScribbleArea : public ScribbleView
 public:
   ScribbleArea();
   //~ScribbleArea();
+  ~ScribbleArea();
 
   void loadConfig(ScribbleConfig* _cfg) override;
   Page* getCurrPage() const { return currPage; }
