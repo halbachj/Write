@@ -34,6 +34,11 @@ class ScribbleApp;
 struct SDL_Cursor;
 struct SDL_Cursor_Deleter;
 
+#include <functional>
+
+class SvgRect;
+class Page;
+
 class ScribbleArea : public ScribbleView
 {
 #ifdef SCRIBBLE_TEST
@@ -49,6 +54,7 @@ public:
 
   void loadConfig(ScribbleConfig* _cfg) override;
   Page* getCurrPage() const { return currPage; }
+  void insertCasCell(Page* page, SvgRect* box, const std::string& expression, const std::string& value);
   void createHyperRef(Element* b, const StrokeProperties* props = NULL) { setSelProperties(props, NULL, b); }
   void createHyperRef(const char* target, const StrokeProperties* props = NULL) { setSelProperties(props, target); }
   const char* getHyperRef() const;
@@ -95,6 +101,7 @@ protected:
   void doMoveEvent(const InputEvent& event) override;
   void doReleaseEvent(const InputEvent& event) override;
   void detectCasShape(Element* stroke);
+  bool handleCasCornerTap(Element* stroke);
   bool doClickAction(Point pos) override;
   void doDblClickAction(Point pos) override;
   void doMotionEvent(const InputEvent& event, inputevent_t eventtype) override;

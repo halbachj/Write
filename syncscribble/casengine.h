@@ -32,4 +32,12 @@ public:
                 const std::string& variable = std::string(),
                 const std::string& value = std::string(),
                 int timeoutMs = 2000) const;
+
+  // Evaluates a raw Giac command/expression (used by CAS section cells).
+  CasResult runCommand(const std::string& expression, int timeoutMs = 2000) const;
+
+private:
+  CasResult runBounded(const std::string& command,
+                       const std::string& expression,
+                       int timeoutMs) const;
 };

@@ -178,10 +178,24 @@ CasResult CasEngine::run(const std::string& expression,
   const char* buildError = nullptr;
   if (!buildCommand(trimmed, op, variable, value, command, buildError))
     return fail(trimmed, buildError);
+  return runBounded(command, trimmed, timeoutMs);
+}
 
+CasResult CasEngine::runCommand(const std::string& expression, int timeoutMs) const {
+  std::string trimmed = trim(expression);
+  if (trimmed.empty())
+    return fail(trimmed, "parse");
+  if (trimmed.size() > kMaxExpressionLength)
+    return fail(trimmed, "too-large");
+  return runBounded(trimmed, trimmed, timeoutMs);
+}
+
+CasResult CasEngine::runBounded(const std::string& command,
+                                const std::string& expression,
+                                int timeoutMs) const {
   std::shared_ptr<Job> job = std::make_shared<Job>();
-  std::thread worker([job, command, trimmed]() {
-    CasResult result = evalCommand(command, trimmed);
+  std::thread worker([job, command, expression]() {
+    CasResult result = evalCommand(command, expression);
     {
       std::lock_guard<std::mutex> lock(job->mutex);
       job->result = result;
@@ -196,6 +210,6 @@ CasResult CasEngine::run(const std::string& expression,
   bool finished = job->condition.wait_for(
       lock, std::chrono::milliseconds(waitMs), [&job]() { return job->done; });
   if (!finished)
-    return fail(trimmed, "timeout");
+    return fail(expression, "timeout");
   return job->result;
 }

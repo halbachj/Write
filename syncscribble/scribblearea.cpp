@@ -4,6 +4,7 @@
 #include "usvg/svgpainter.h"
 
 #include <algorithm>
+#include <cmath>
 #include "scribbledoc.h"
 #include "scribbleapp.h"
 #include "scribblewidget.h"
@@ -1941,8 +1942,79 @@ void ScribbleArea::detectCasShape(Element* stroke)
 
 ScribbleArea::~ScribbleArea()
 {
-  if(app)
+  if(app) {
     app->forgetCasPrompt(this);
+    app->forgetCasSectionMenu(this);
+  }
+}
+
+bool ScribbleArea::handleCasCornerTap(Element* stroke)
+{
+  if(!stroke || !currPage || !currPage->contentNode)
+    return false;
+
+  Rect bounds = stroke->bbox();
+  if(bounds.width() > 12 || bounds.height() > 12)
+    return false;
+
+  Point tap = bounds.center();
+  for(SvgNode* node : currPage->contentNode->children()) {
+    if(!node->hasClass("cas-section-box") || node->type() != SvgNode::RECT)
+      continue;
+    SvgRect* box = static_cast<SvgRect*>(node);
+    Rect rect = box->getRect();
+    if(std::abs(tap.x - rect.left) < 34 && std::abs(tap.y - rect.top) < 34) {
+      app->showCasSectionMenu(this, currPage, box);
+      return true;
+    }
+  }
+  return false;
+}
+
+void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& expression, const std::string& value)
+{
+  if(!page || !box || !page->contentNode || !scribbleDoc || !scribbleDoc->document)
+    return;
+  if(std::find(scribbleDoc->document->pages.begin(), scribbleDoc->document->pages.end(), page) ==
+     scribbleDoc->document->pages.end())
+    return;
+
+  bool boxFound = false;
+  int cellCount = 0;
+  for(SvgNode* node : page->contentNode->children()) {
+    if(node == box)
+      boxFound = true;
+    if(node->hasClass("cas-cell"))
+      ++cellCount;
+  }
+  if(!boxFound)
+    return;
+
+  Rect rect = box->getRect();
+  Dim lineHeight = 34;
+  Point at(rect.left + 18, rect.top + 24 + Dim(cellCount) * lineHeight);
+
+  SvgText* expressionNode = new SvgText();
+  expressionNode->addTspan(new SvgTspan(true, expression.c_str()));
+  expressionNode->addClass("cas-cell");
+  expressionNode->setAttr<float>("x", float(at.x));
+  expressionNode->setAttr<float>("y", float(at.y));
+  expressionNode->setAttribute("font-size", "18");
+  expressionNode->setAttribute("font-family", "Roboto");
+  expressionNode->setAttribute("fill", "#222222");
+  page->contentNode->addChild(expressionNode);
+
+  SvgText* resultNode = new SvgText();
+  resultNode->addTspan(new SvgTspan(true, value.c_str()));
+  resultNode->addClass("cas-result");
+  resultNode->setAttr<float>("x", float(at.x));
+  resultNode->setAttr<float>("y", float(at.y + 18));
+  resultNode->setAttribute("font-size", "16");
+  resultNode->setAttribute("font-family", "Roboto");
+  resultNode->setAttribute("fill", "#555555");
+  page->contentNode->addChild(resultNode);
+
+  dirtyScreen(Rect::ltrb(rect.left, rect.top, rect.right, rect.bottom + Dim(cellCount + 2) * lineHeight));
 }
 
 void ScribbleArea::doReleaseEvent(const InputEvent& event)
@@ -2028,6 +2100,13 @@ void ScribbleArea::doReleaseEvent(const InputEvent& event)
       dirtyScreen(currStroke->bbox());
     if(cfg->Bool("growWithPen"))
       growPage(currStroke->bbox());  // grow page if needed
+
+    // a tap on a CAS section corner opens its menu instead of adding a dot
+    if(handleCasCornerTap(currStroke)) {
+      currStroke->deleteNode();
+      currStroke = NULL;
+      break;
+    }
 
     // if page is clean, clear page dirty after adding normal stroke so we don't redraw it unnecessarily
     // addChild clears m_renderedBounds, so restore since these are needed if stroke is immediately changed

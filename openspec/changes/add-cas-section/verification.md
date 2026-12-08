@@ -84,6 +84,23 @@ appears above the background as expected. Dismiss still creates nothing.
 Still open: a stable section identity/metadata for linking cells and resize (2.2);
 undo (2.3) is not implemented. The box currently persists as a plain SVG rect.
 
+## Stage 4.1a: corner menu and dialog-entered cells
+
+- A small tap near a section box's top-left (the corner/loop, 34 px region) opens a
+  "CAS section" bar (Add cell / Close) and discards the dot stroke instead of
+  drawing it.
+- "Add cell" opens a CAS-cell dialog (expression field, OK/Cancel); OK evaluates the
+  raw expression via `CasEngine::runCommand` and inserts a `<text>` expression node
+  (`cas-cell`) plus a derived result node (`cas-result`) into the box.
+- `CasEngine::runCommand` evaluates a raw Giac command so cells can use `a=2` or
+  `Factor(...)` and share Giac's environment in order.
+
+Verified: the units compile; `nix build .#write-linux` produced
+`/nix/store/8340nd7zv16l3iqjx1swi5zisarkcgwn-write-3.1.0` and starts headless.
+On-display behavior (tap the corner → menu → Add cell → cell/result appear;
+variables shared across cells) awaits the owner. Font rendering, cell spacing,
+editing existing cells, undo, and recompute-on-load are not yet implemented.
+
 ## Not yet verified
 
 - No gesture recognizer or corpus exists.

@@ -36,6 +36,8 @@ class ScribbleConfig;
 class ScribbleDoc;
 class ScribbleMode;
 class ScribbleArea;
+class Page;
+class SvgRect;
 class BookmarkView;
 class ClippingView;
 class OverlayWidget;
@@ -83,6 +85,9 @@ public:
   void showCasPrompt(ScribbleArea* owner, std::function<void()> onConfirm);
   void dismissCasPrompt();
   void forgetCasPrompt(ScribbleArea* owner);
+  void showCasSectionMenu(ScribbleArea* owner, Page* page, SvgRect* box);
+  void dismissCasSectionMenu();
+  void forgetCasSectionMenu(ScribbleArea* owner);
   void appSuspending();
   void hideBookmarks();
   void hideClippings();
@@ -252,6 +257,11 @@ private:
   Timer* casPromptTimer = NULL;
   ScribbleArea* casPromptOwner = NULL;
   std::function<void()> casPromptConfirm;
+  Toolbar* casSectionBar = NULL;
+  TextBox* casSectionText = NULL;
+  ScribbleArea* casSectionOwner = NULL;
+  Page* casSectionPage = NULL;
+  SvgRect* casSectionBox = NULL;
   Timer* autoSaveTimer = NULL;
   std::string syncSession;  // session cookie
 

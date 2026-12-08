@@ -134,3 +134,49 @@ void MathDialog::copyResult() {
   if (!text.empty())
     SDL_SetClipboardText(text.c_str());
 }
+
+CasCellDialog::CasCellDialog(std::function<void(const std::string&, const CasResult&)> _onSubmit,
+                             const std::string& initial)
+  : Dialog(createDialogNode()), onSubmit(_onSubmit) {
+  Rect pbbox = ScribbleApp::win->winBounds();
+  setWinBounds(Rect::centerwh(
+      pbbox.center(),
+      std::min(pbbox.width(), Dim(520)),
+      std::min(pbbox.height() - Dim(60), Dim(320))));
+
+  expressionEdit = createTextEdit();
+  expressionEdit->node->setAttribute("box-anchor", "hfill");
+  expressionEdit->setEmptyText("e.g. a=2 or Factor(x^2-1)");
+  if (!initial.empty())
+    expressionEdit->setText(initial.c_str());
+
+  statusEdit = createTextEdit();
+  statusEdit->editMode = TextEdit::READ_ONLY;
+  statusEdit->node->setAttribute("box-anchor", "hfill");
+  statusEdit->setText("");
+
+  Widget* dialogBody = selectFirst(".body-container");
+  dialogBody->setMargins(0, 8);
+  dialogBody->addWidget(createTitledRow(_("Expression:"), expressionEdit));
+  dialogBody->addWidget(createTitledRow(_("Result:"), statusEdit));
+
+  setTitle(_("CAS cell"));
+  acceptBtn = addButton(_("OK"), [this]() { submit(); });
+  cancelBtn = addButton(_("Cancel"), [this]() { finish(CANCELLED); });
+}
+
+void CasCellDialog::submit() {
+  std::string expression = expressionEdit->text();
+  if (expression.empty()) {
+    statusEdit->setText(_("Enter an expression."));
+    return;
+  }
+  CasResult casResult = engine.runCommand(expression, 2000);
+  if (!casResult.ok) {
+    statusEdit->setText((std::string(_("Could not evaluate: ")) + casResult.error).c_str());
+    return;
+  }
+  if (onSubmit)
+    onSubmit(expression, casResult);
+  finish(ACCEPTED);
+}

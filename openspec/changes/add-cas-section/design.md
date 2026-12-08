@@ -66,11 +66,19 @@ records; each cell stores its typed expression string (authoritative) and order.
 The drawn shape remains ordinary ink. Unknown attributes and unrelated nodes are
 preserved on save.
 
-### Typed cells
+### Typed cells entered through the calculator dialog
 
-One cell per visible line. Tap a line to edit (keyboard/on-screen keyboard); Enter
-creates the next cell. Cells are ordered vertically. Editing updates the stored
-expression and triggers evaluation.
+A cell is a `<text>` node inside the section box holding the typed expression,
+with a derived `<text>` node below for its result; cells are ordered by vertical
+position. Cells are entered and edited through a small CAS-cell dialog (a variant
+of the calculator): pressing the section corner opens a menu with "Add cell",
+which opens the dialog; OK evaluates the raw expression and inserts the cell and
+result. Inline on-canvas editing is deferred. The expression is persisted; the
+result node is derived.
+
+CAS cells evaluate a raw Giac command (for example `a=2` or `Factor(x^2-1)`), so
+the adapter gains a raw-expression entry (`runCommand`) alongside the fixed
+operation set. Cells share Giac's environment and are evaluated in order.
 
 ### Sequential evaluation and shared environment
 

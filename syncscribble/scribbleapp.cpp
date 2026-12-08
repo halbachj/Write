@@ -2783,6 +2783,58 @@ void ScribbleApp::forgetCasPrompt(ScribbleArea* owner)
     dismissCasPrompt();
 }
 
+void ScribbleApp::showCasSectionMenu(ScribbleArea* owner, Page* page, SvgRect* box)
+{
+  casSectionOwner = owner;
+  casSectionPage = page;
+  casSectionBox = box;
+  if(!casSectionBar) {
+    casSectionBar = createToolbar();
+    casSectionBar->node->removeClass("toolbar");
+    casSectionText = new TextBox(createTextNode(""));
+    casSectionText->setMargins(0, 0, 0, 16);
+
+    Button* addBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_add_doc.svg"), _("Add cell"), true);
+    addBtn->onClicked = [this]() {
+      ScribbleArea* area = casSectionOwner;
+      Page* target = casSectionPage;
+      SvgRect* targetBox = casSectionBox;
+      dismissCasSectionMenu();
+      if(!area || !target || !targetBox)
+        return;
+      asyncDialog(new CasCellDialog([area, target, targetBox](const std::string& expression, const CasResult& result) {
+        area->insertCasCell(target, targetBox, expression, result.value);
+      }));
+    };
+    Button* closeBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_cancel.svg"), _("Close"), true);
+    closeBtn->onClicked = [this]() { dismissCasSectionMenu(); };
+
+    casSectionBar->addWidget(casSectionText);
+    casSectionBar->addWidget(createStretch());
+    casSectionBar->addWidget(addBtn);
+    casSectionBar->addWidget(closeBtn);
+    win->selectFirst("#notify-toolbar-container")->addWidget(casSectionBar);
+  }
+  casSectionText->setText(_("CAS section"));
+  casSectionBar->node->setAttribute("fill", "#aaa");
+  casSectionBar->setVisible(true);
+}
+
+void ScribbleApp::dismissCasSectionMenu()
+{
+  if(casSectionBar)
+    casSectionBar->setVisible(false);
+  casSectionOwner = NULL;
+  casSectionPage = NULL;
+  casSectionBox = NULL;
+}
+
+void ScribbleApp::forgetCasSectionMenu(ScribbleArea* owner)
+{
+  if(casSectionOwner == owner)
+    dismissCasSectionMenu();
+}
+
 // update check
 
 #ifdef Q_OS_WIN
