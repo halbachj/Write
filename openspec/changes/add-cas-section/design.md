@@ -55,9 +55,10 @@ region indicator; it is document content (not editor-only), so it exports.
 ### Corner menu, resize, and undo
 
 The loop/corner is a small hit region. Pressing it opens a section menu and resize
-handles; resizing updates the box and region and persists geometry. Section
-creation, resize, deletion, and cell edits go through the existing document/undo
-path so they can be undone and saved.
+handles; on desktop, right-clicking anywhere inside the box opens the same menu,
+which is the reliable access when a pen tap is awkward. Resizing updates the box
+and region and persists geometry. Section creation, resize, deletion, and cell
+edits go through the existing document/undo path so they can be undone and saved.
 
 ### Section and cell model
 

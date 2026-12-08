@@ -55,6 +55,7 @@ public:
   void loadConfig(ScribbleConfig* _cfg) override;
   Page* getCurrPage() const { return currPage; }
   void insertCasCell(Page* page, SvgRect* box, const std::string& expression, const std::string& value);
+  bool handleCasContextMenu(Point pos) override;
   void createHyperRef(Element* b, const StrokeProperties* props = NULL) { setSelProperties(props, NULL, b); }
   void createHyperRef(const char* target, const StrokeProperties* props = NULL) { setSelProperties(props, target); }
   const char* getHyperRef() const;

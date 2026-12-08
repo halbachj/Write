@@ -1971,6 +1971,23 @@ bool ScribbleArea::handleCasCornerTap(Element* stroke)
   return false;
 }
 
+bool ScribbleArea::handleCasContextMenu(Point localPos)
+{
+  if(!currPage || !currPage->contentNode)
+    return false;
+  Point pos = dimToPageDim(screenToDim(localPos));
+  for(SvgNode* node : currPage->contentNode->children()) {
+    if(!node->hasClass("cas-section-box") || node->type() != SvgNode::RECT)
+      continue;
+    SvgRect* box = static_cast<SvgRect*>(node);
+    if(box->getRect().contains(pos)) {
+      app->showCasSectionMenu(this, currPage, box);
+      return true;
+    }
+  }
+  return false;
+}
+
 void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& expression, const std::string& value)
 {
   if(!page || !box || !page->contentNode || !scribbleDoc || !scribbleDoc->document)

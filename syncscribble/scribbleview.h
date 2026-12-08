@@ -35,6 +35,7 @@ public:
   virtual bool doClickAction(Point pos) { return true; }
   virtual void doDblClickAction(Point pos) {}
   virtual void doLongPressAction(Point pos) {}
+  virtual bool handleCasContextMenu(Point pos) { return false; }
   virtual void doMotionEvent(const InputEvent& event, inputevent_t eventtype) {}
   virtual void doCancelAction(bool refresh = true);
   virtual bool doTimerEvent(Timestamp t);

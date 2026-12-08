@@ -197,6 +197,13 @@ ScribbleWidget::ScribbleWidget(ScribbleView* sv) : Widget(new SvgCustomNode), sc
       return true;  // SvgGui ignores this currently
     }
     else {
+      // On desktop, a right-click inside a CAS section opens the CAS menu.
+      if(event->type == SDL_FINGERDOWN && event->tfinger.touchId == SDL_TOUCH_MOUSEID &&
+          (event->tfinger.fingerId & SDL_BUTTON_RMASK)) {
+        Point caspos = Point(event->tfinger.x, event->tfinger.y) - scribbleView->screenOrigin;
+        if(scribbleView->handleCasContextMenu(caspos))
+          return true;
+      }
       auto prev = scribbleView->scribbleInput->scribbling;
       if(scribbleView->scribbleInput->sdlEvent(gui, event)) {
         // Check if pen button mode resolved to MODE_TOOLMENU — show radial menu
