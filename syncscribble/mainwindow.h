@@ -70,6 +70,7 @@ public:
   Action* actionDupSel;
   Action* actionInsertDocument;
   Action* actionImportPdf;
+  Action* actionMathCalculator;
   Action* actionSave;
   Action* actionPage_Setup;
   Action* actionUndo;

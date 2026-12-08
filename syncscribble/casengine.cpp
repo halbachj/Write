@@ -167,7 +167,7 @@ CasResult CasEngine::run(const std::string& expression,
                          CasOp op,
                          const std::string& variable,
                          const std::string& value,
-                         int timeoutMs) {
+                         int timeoutMs) const {
   std::string trimmed = trim(expression);
   if (trimmed.empty())
     return fail(trimmed, "parse");

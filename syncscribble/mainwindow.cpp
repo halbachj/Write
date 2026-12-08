@@ -1007,6 +1007,7 @@ void MainWindow::setupActions()
   // insert pages from another document
   actionInsertDocument = createAction("actionInsertDocument", "Insert Document...", "", "", SLOT(insertDocument()));
   actionImportPdf = createAction("actionImportPdf", "Import PDF...", "", "", SLOT(importPdf()));
+  actionMathCalculator = createAction("actionMathCalculator", "Math Calculator...", "", "Ctrl+M", SLOT(openMathCalculator()));
   actionShow_Clippings = createAction("actionShow_Clippings",
       "Clippings", ":/icons/ic_menu_drawer.svg", "Ctrl+H", [this](){ toggleClippings(); });
   actionShow_Clippings->setCheckable(true);
@@ -1234,6 +1235,7 @@ void MainWindow::setupActions()
   docmenu->addAction(actionSave_As);
   docmenu->addAction(actionInsertDocument);
   docmenu->addAction(actionImportPdf);
+  docmenu->addAction(actionMathCalculator);
 #if PLATFORM_MOBILE
   docmenu->addAction(actionSend_Page);
   docmenu->addAction(actionSend_HTML);

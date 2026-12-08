@@ -15,6 +15,7 @@
 #include "rulingdialog.h"
 #include "pentoolbar.h"
 #include "linkdialog.h"
+#include "mathdialog.h"
 #include "configdialog.h"
 #include "touchwidgets.h"
 #include "usvg/pdfwriter.h"
@@ -2165,6 +2166,11 @@ void ScribbleApp::createLink()
   //LinkDialog dialog(activeDoc());
   //execDialog(&dialog);  // blocking
   asyncDialog(new LinkDialog(activeDoc()));
+}
+
+void ScribbleApp::openMathCalculator()
+{
+  asyncDialog(new MathDialog());
 }
 
 void ScribbleApp::showPageSetup()

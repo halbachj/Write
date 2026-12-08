@@ -31,5 +31,5 @@ public:
                 CasOp op,
                 const std::string& variable = std::string(),
                 const std::string& value = std::string(),
-                int timeoutMs = 2000);
+                int timeoutMs = 2000) const;
 };

@@ -241,6 +241,10 @@
             cp -r ${self} $out
             chmod -R u+w $out
             find "$out" -name .git -type d -prune -exec rm -rf {} + 2>/dev/null || true
+            # Build sources only: planning docs and editor/config trees are not
+            # inputs to the application build and must not perturb its store hash.
+            rm -rf "$out/openspec" "$out/future_plans" "$out/docs" \
+                   "$out/.opencode" "$out/agent-resouces" "$out/pdf_debug"
           ''
           + nixpkgsLib.concatMapStringsSep "\n" (t: ''
             rm -rf "$out/${t.dest}"

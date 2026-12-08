@@ -98,10 +98,17 @@ does not claim immediate termination.
 
 ### Preview-only dialog
 
-Add a modal calculator dialog opened from a document menu command, with an
-expression field, operation selector, variable/equation fields, a result/error
-area, and Run/Cancel/Close. It neither inserts results nor touches the open note,
-so ink, undo/redo, serialization, and save/recovery are unchanged.
+Add `MathDialog` (modal, opened from a Document menu action) with:
+`TextEdit` expression, `ComboBox` operation, `TextEdit` variable and value,
+read-only `TextEdit` result, and Run / Copy / Close buttons. It neither inserts
+results nor touches the open note, so ink, undo/redo, serialization, and
+save/recovery are unchanged.
+
+Run copies the inputs, starts a detached worker calling `CasEngine::run`, and
+polls completion with `SvgGui::setTimer` from the UI event loop; the UI thread
+never blocks on Giac. The timer updates the result field and stops. If the dialog
+is closed first, the timer is removed and the worker writes only to its own
+shared state. Copy uses `SDL_SetClipboardText`.
 
 ### Build integration
 

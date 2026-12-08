@@ -19,9 +19,9 @@
 
 ## 4. Documentation and verification
 
-- [ ] 4.1 Document the supported syntax, operation set, and preview-only limitation; verify the document matches observed behavior and that `nix fmt` leaves it unchanged.
+- [x] 4.1 Document the supported syntax, operation set, and preview-only limitation; verify the document matches observed behavior and that `nix fmt` leaves it unchanged.
 - [ ] 4.2 Run and record the applicable checks with exact commands and outcomes: `nix fmt`, `nix flake check --no-update-lock-file`, `nix develop -c ./scripts/check quick`, `nix develop -c ./scripts/check linux` (recording the pre-existing smoke result if still failing), and `nix develop .#android -c ./scripts/check android` if Android build inputs changed.
-- [ ] 4.3 Record the tested revision, dirty status, commands, observed results, and untested behavior in `verification.md`; confirm no serialization, ink, undo/redo, save/recovery, or document-format change.
+- [x] 4.3 Record the tested revision, dirty status, commands, observed results, and untested behavior in `verification.md`; confirm no serialization, ink, undo/redo, save/recovery, or document-format change.
 - [ ] 4.4 Obtain explicit owner review for the new dependency, the UI command, and any test-harness change before archiving; do not archive while verification or review is incomplete.
 
 ## Workflow follow-up

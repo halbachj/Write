@@ -85,6 +85,7 @@ public:
   void hideClippings();
   void insertDocument();
   void importPdf();
+  void openMathCalculator();
   void penSelected(int penindex);
   void closeDocs(const FSPath& path);
   void maybeQuit();
