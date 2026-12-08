@@ -77,8 +77,12 @@ the document before inserting. The prompt callback is cleared if the owning
 The packaged build `nix build .#write-linux` produced
 `/nix/store/bynw9lpzmv98nc5i1lbcnljkwscqjcvc-write-3.1.0` and starts headless.
 
-Still open: on-display verification of the box; persistence metadata (2.2) and
-undo (2.3) are not implemented; the box currently saves only as a plain SVG rect.
+Owner on-display: the box appears immediately over the AABB including the loop,
+stays after save, appears in the page thumbnail, and on an imported PDF page it
+appears above the background as expected. Dismiss still creates nothing.
+
+Still open: a stable section identity/metadata for linking cells and resize (2.2);
+undo (2.3) is not implemented. The box currently persists as a plain SVG rect.
 
 ## Not yet verified
 

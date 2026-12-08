@@ -3,11 +3,11 @@
 ## 1. CAS gesture recognition
 
 - [x] 1.1 Implement a one-stroke CAS-shape recognizer (closed loop at a corner; horizontal-to-the-right and vertical-down segments; size/aspect thresholds; direction-tolerant) evaluated on pen-up; verify against a positive/negative synthetic corpus (L, 7, Γ, square, scribble) with positive matches accepted and non-matches rejected.
-- [ ] 1.2 Show a small on-screen confirmation when a stroke matches, and create the section only on confirm; verify dismissing leaves the stroke as ordinary ink and no section is created.
+- [x] 1.2 Show a small on-screen confirmation when a stroke matches, and create the section only on confirm; verify dismissing leaves the stroke as ordinary ink and no section is created.
 
 ## 2. Section creation, box, and persistence
 
-- [ ] 2.1 Create a CAS section from the matched stroke's axis-aligned bounding box, keep the drawn shape, and insert a translucent light-gray region node behind it; verify the box covers the AABB and the shape remains.
+- [x] 2.1 Create a CAS section from the matched stroke's axis-aligned bounding box, keep the drawn shape, and insert a translucent light-gray region node behind it; verify the box covers the AABB and the shape remains.
 - [ ] 2.2 Persist section geometry and identity in an SVG-compatible way and restore them on save/reopen; verify reopening restores the box and preserves unrelated ink and unknown attributes.
 - [ ] 2.3 Make creation/deletion undoable through the document undo path; verify undo removes the section without removing the original stroke and redo restores it.
 
