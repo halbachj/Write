@@ -16,6 +16,7 @@ SOURCES = \
   page.cpp \
   pdfimport.cpp \
   casengine.cpp \
+  casshape.cpp \
   mathdialog.cpp \
   syncundo.cpp \
   selection.cpp \

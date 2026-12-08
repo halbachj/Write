@@ -1,5 +1,6 @@
 #include "scribblearea.h"
 
+#include "casshape.h"
 #include "usvg/svgpainter.h"
 #include "scribbledoc.h"
 #include "scribbleapp.h"
@@ -1898,6 +1899,29 @@ void ScribbleArea::doMoveEvent(const InputEvent& event)
   prevLine = line;
 }
 
+void ScribbleArea::detectCasShape(Element* stroke)
+{
+  if(!stroke || !app)
+    return;
+
+  std::vector<PenPoint> penPoints = stroke->getPenPoints();
+  if(penPoints.size() < 12)
+    return;
+
+  std::vector<CasPoint> shape;
+  shape.reserve(penPoints.size());
+  for(const PenPoint& penPoint : penPoints) {
+    CasPoint point;
+    point.x = penPoint.p.x;
+    point.y = penPoint.p.y;
+    shape.push_back(point);
+  }
+
+  CasShapeResult result = recognizeCasShape(shape);
+  if(result.matched)
+    app->showCasPrompt();
+}
+
 void ScribbleArea::doReleaseEvent(const InputEvent& event)
 {
   // MODE_PAGESEL is unique in that it involves also clicking on pages
@@ -1994,6 +2018,7 @@ void ScribbleArea::doReleaseEvent(const InputEvent& event)
       currPage->clearDirty();
     }
     currStroke->node->m_renderedBounds = r;
+    detectCasShape(currStroke);
     // if this is the first stroke created since last call to groupStrokes(), record it
     groupStrokes(currStroke);
     currStroke = NULL;

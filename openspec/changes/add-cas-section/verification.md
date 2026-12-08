@@ -40,6 +40,30 @@ provide a synthetic corpus. `make -C syncscribble casshape_selftest` then
 Still open: the confirmation prompt and pen-up wiring (task 1.2), which touch the
 input path.
 
+## Stage 1.2a: pen-up hook and prompt
+
+- `ScribbleArea::doReleaseEvent` (MODE_STROKE) now calls `detectCasShape` before
+  grouping the completed stroke; `Element::getPenPoints()` exposes the stroke
+  points for recognition.
+- `detectCasShape` converts `PenPoint`s to `CasPoint`s, calls `recognizeCasShape`,
+  and on a match calls `ScribbleApp::showCasPrompt`.
+- `showCasPrompt` shows a non-blocking toolbar ("Create a CAS section here?") with
+  Create/Dismiss, auto-hiding after 8 s. Create currently shows a notification
+  that section creation is the next step; Dismiss hides the prompt. The stroke
+  remains ordinary ink and no section is created.
+- `casshape.cpp` is now part of the app sources.
+
+Verified: `element`, `scribblearea`, `scribbleapp`, and `casshape` compile;
+`nix build .#write-linux` produced
+`/nix/store/dp1c8h59p7gi9lr3vl2k3141jw8qc7nn-write-3.1.0`, and the binary starts
+headless (`Write r`, `nvg2: 6 x 2 threads`). On-display behavior (draw the shape
+→ prompt; Dismiss → nothing; Create → notification) awaits the owner.
+
+The package source now uses a filtered `builtins.path` (openspec, future_plans,
+docs, and editor/config trees excluded at the input), so documentation edits no
+longer change the build derivation; the same `drvPath` was observed before and
+after a temporary doc edit. This build-source change needs owner review.
+
 ## Not yet verified
 
 - No gesture recognizer or corpus exists.

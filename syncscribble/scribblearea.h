@@ -93,6 +93,7 @@ protected:
   void doPressEvent(const InputEvent& event) override;
   void doMoveEvent(const InputEvent& event) override;
   void doReleaseEvent(const InputEvent& event) override;
+  void detectCasShape(Element* stroke);
   bool doClickAction(Point pos) override;
   void doDblClickAction(Point pos) override;
   void doMotionEvent(const InputEvent& event, inputevent_t eventtype) override;

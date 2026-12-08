@@ -80,6 +80,8 @@ public:
   void insertImage(Image image, bool fromintent = false);
   void showNotify(const std::string& msg, int level = 1);
   void dismissNotify();
+  void showCasPrompt();
+  void dismissCasPrompt();
   void appSuspending();
   void hideBookmarks();
   void hideClippings();
@@ -244,6 +246,9 @@ private:
   Toolbar* notifyBar = NULL;
   TextBox* notifyText = NULL;
   Timer* notifyTimer = NULL;
+  Toolbar* casPromptBar = NULL;
+  TextBox* casPromptText = NULL;
+  Timer* casPromptTimer = NULL;
   Timer* autoSaveTimer = NULL;
   std::string syncSession;  // session cookie
 

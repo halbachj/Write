@@ -148,6 +148,9 @@ public:
   Element* cloneNode() const;
   void deleteNode();
 
+  // Read-only stroke points for gesture recognition (used by the CAS shape).
+  std::vector<PenPoint> getPenPoints() { return toPenPoints(); }
+
   const ScribbleTransform& pendingTransform() const { return m_pendingTransform; }
   void resetTransform() { applyTransform(m_pendingTransform.inverse()); m_pendingTransform.reset(); }
   void applyTransform(const ScribbleTransform& tf);

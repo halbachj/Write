@@ -234,17 +234,31 @@
 
       # A single writable, fully-initialized source tree: the flake source (the
       # Write app) at the root with every locked submodule spliced into place.
+      buildSource = builtins.path {
+        path = self.outPath;
+        name = "write-build-source";
+        filter =
+          path: type:
+          let
+            name = baseNameOf path;
+          in
+          !(
+            name == "openspec"
+            || name == "future_plans"
+            || name == "docs"
+            || name == ".opencode"
+            || name == "agent-resouces"
+            || name == "pdf_debug"
+          );
+      };
+
       mkWriteSource =
         pkgs:
         pkgs.runCommand "write-source" { } (
           ''
-            cp -r ${self} $out
+            cp -r ${buildSource} $out
             chmod -R u+w $out
             find "$out" -name .git -type d -prune -exec rm -rf {} + 2>/dev/null || true
-            # Build sources only: planning docs and editor/config trees are not
-            # inputs to the application build and must not perturb its store hash.
-            rm -rf "$out/openspec" "$out/future_plans" "$out/docs" \
-                   "$out/.opencode" "$out/agent-resouces" "$out/pdf_debug"
           ''
           + nixpkgsLib.concatMapStringsSep "\n" (t: ''
             rm -rf "$out/${t.dest}"

@@ -2726,6 +2726,49 @@ void ScribbleApp::dismissNotify()
     notifyBar->setVisible(false);
 }
 
+void ScribbleApp::showCasPrompt()
+{
+  if(!casPromptBar) {
+    casPromptBar = createToolbar();
+    casPromptBar->node->removeClass("toolbar");
+    casPromptText = new TextBox(createTextNode(""));
+    casPromptText->setMargins(0, 0, 0, 16);
+
+    Button* createBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_accept.svg"), _("Create"), true);
+    createBtn->onClicked = [this]() {
+      showNotify(_("CAS section creation is coming in the next step."));
+      dismissCasPrompt();
+    };
+    Button* dismissBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_cancel.svg"), _("Dismiss"), true);
+    dismissBtn->onClicked = [this]() { dismissCasPrompt(); };
+
+    casPromptBar->addWidget(casPromptText);
+    casPromptBar->addWidget(createStretch());
+    casPromptBar->addWidget(createBtn);
+    casPromptBar->addWidget(dismissBtn);
+    win->selectFirst("#notify-toolbar-container")->addWidget(casPromptBar);
+  }
+  casPromptText->setText(_("Create a CAS section here?"));
+  casPromptBar->node->setAttribute("fill", "#aaa");
+  casPromptBar->setVisible(true);
+  casPromptTimer = gui->setTimer(8000, win, casPromptTimer, [this]() {
+    if(casPromptBar)
+      casPromptBar->setVisible(false);
+    casPromptTimer = NULL;
+    return 0;
+  });
+}
+
+void ScribbleApp::dismissCasPrompt()
+{
+  if(casPromptBar)
+    casPromptBar->setVisible(false);
+  if(casPromptTimer) {
+    gui->removeTimer(casPromptTimer);
+    casPromptTimer = NULL;
+  }
+}
+
 // update check
 
 #ifdef Q_OS_WIN
