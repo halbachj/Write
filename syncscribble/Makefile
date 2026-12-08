@@ -15,6 +15,7 @@ SOURCES = \
   element.cpp \
   page.cpp \
   pdfimport.cpp \
+  casengine.cpp \
   syncundo.cpp \
   selection.cpp \
   document.cpp \
@@ -315,7 +316,7 @@ endif
 # must use this instead of just -lpthread so the defines needed by force_glibc.h are created
 CFLAGS = -pthread
 # X11 and Xi needed for linuxtablet.c
-LIBS += -Wl,--start-group $(MUPDF_LIBS) -Wl,--end-group -pthread -ldl -lX11 -lXi -lm
+LIBS += -Wl,--start-group $(MUPDF_LIBS) -Wl,--end-group -pthread -ldl -lX11 -lXi -lgiac -lm
 
 $(MUPDF_LIBS):
 	$(MAKE) -C $(MUPDF_ROOT) build=$(MUPDF_BUILD) shared=no HAVE_LIBCRYPTO=no LD=$(MUPDF_LD) libs
@@ -336,6 +337,12 @@ include Makefile.unix
 # Makefile.unix owns the executable rule; add the static archives as explicit
 # prerequisites so a clean checkout builds MuPDF before linking Write.
 $(TGT): $(MUPDF_LIBS)
+
+# Self-contained CAS adapter self-test (links only the adapter and Giac).
+.PHONY: cas_selftest
+cas_selftest: $(BUILDDIR)/cas_selftest
+$(BUILDDIR)/cas_selftest: $(OBJDIR)/casengine.o $(OBJDIR)/cas_selftest.o
+	$(LD) -o $@ $^ $(LDFLAGS) -pthread -lgiac -lm
 
 # chroot build enviroment for Linux releases (.symver trick is no longer viable):
 

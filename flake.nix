@@ -528,6 +528,7 @@
             pkgs.gcc
             pkgs.gnumake
             pkgs.pkg-config
+            pkgs.giac
             pkgs.SDL2
             # nixpkgs' SDL2 is sdl2-compat, which dlopens the real SDL3 at
             # runtime — without this the app aborts with

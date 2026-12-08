@@ -26,6 +26,7 @@ pkgs.stdenv.mkDerivation ({
     libX11
     libXi
     libGL
+    giac
   ];
 
   dontConfigure = true;
@@ -93,6 +94,7 @@ pkgs.stdenv.mkDerivation ({
         pkgs.libX11
         pkgs.libXi
         pkgs.libGL
+        pkgs.giac
         pkgs.stdenv.cc.cc.lib
       ]
     }' "$out/lib/write/Write"
