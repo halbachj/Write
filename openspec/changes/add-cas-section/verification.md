@@ -239,10 +239,13 @@ compile; `nix build .#write-linux` produced
   out of the box; manual drag remains available to change the region afterwards.
 - `syncundo` gained `SVG_RECT_CHANGED_ITEM`; like the other SVG-node items it does
   not serialize into shared-whiteboard sync.
+- Undo/redo re-adds `cas-section-box` nodes as the first child so the translucent
+  region stays behind ink instead of covering it after being restored.
 
 Verified: `syncundo.cpp`, `mathdialog.cpp`, `scribbleapp.cpp`, `scribblearea.cpp`
-compile with the packaged toolchain; `nix build .#write-linux` produced
-`/nix/store/g3rn50fk9vmk8q7saf0i9g721ba5c158-write-3.1.0` and it starts headless.
+compile with the packaged toolchain; the final build including the z-order fix,
+`nix build .#write-linux`, produced
+`/nix/store/11cxdv6l13mmhl4cn4qr47c1429c4nsl-write-3.1.0` and it starts headless.
 On-display delete/resize/undo awaits the owner.
 
 ## Not yet verified

@@ -73,6 +73,17 @@ void StrokeDeletedItem::discard(bool undone)
 
 // Generic SVG node items
 
+// Keep the translucent CAS section region behind ink, as it is on creation.
+static void addNodeInOrder(Page* page, SvgNode* node)
+{
+  if(!page || !page->contentNode || !node)
+    return;
+  if(node->hasClass("cas-section-box") && page->contentNode->firstChild())
+    page->contentNode->addChild(node, page->contentNode->firstChild());
+  else
+    page->contentNode->addChild(node);
+}
+
 void SvgNodeAddedItem::undo()
 {
   if(page && page->contentNode && node)
@@ -83,8 +94,7 @@ void SvgNodeAddedItem::undo()
 
 void SvgNodeAddedItem::redo()
 {
-  if(page && page->contentNode && node)
-    page->contentNode->addChild(node);
+  addNodeInOrder(page, node);
   if(onChanged)
     onChanged();
 }
@@ -97,8 +107,7 @@ void SvgNodeAddedItem::discard(bool undone)
 
 void SvgNodeRemovedItem::undo()
 {
-  if(page && page->contentNode && node)
-    page->contentNode->addChild(node);
+  addNodeInOrder(page, node);
   if(onChanged)
     onChanged();
 }
