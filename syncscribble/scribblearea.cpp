@@ -3,6 +3,7 @@
 #include "casshape.h"
 #include "casengine.h"
 #include "mathdialog.h"
+#include "syncundo.h"
 #include "usvg/svgpainter.h"
 
 #include <algorithm>
@@ -2064,7 +2065,13 @@ void ScribbleArea::detectCasShape(Element* stroke)
     box->addClass("cas-section-box");
     box->setAttr<float>("data-cas-corner-x", float(result.cornerX));
     box->setAttr<float>("data-cas-corner-y", float(result.cornerY));
+    UndoHistory* history = doc->history;
+    if(history) history->startAction(page->getPageNum());
     page->contentNode->addChild(box, page->contentNode->firstChild());
+    if(history) {
+      history->addItem(new SvgNodeAddedItem(page, box));
+      history->endAction();
+    }
   });
 }
 
@@ -2172,7 +2179,6 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
   expressionNode->setAttribute("font-size", "18");
   expressionNode->setAttribute("font-family", "Roboto");
   expressionNode->setAttribute("fill", "#222222");
-  page->contentNode->addChild(expressionNode);
 
   SvgText* resultNode = new SvgText();
   resultNode->addClass("cas-result");
@@ -2181,7 +2187,20 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
   resultNode->setAttribute("font-size", "16");
   resultNode->setAttribute("font-family", "Roboto");
   resultNode->setAttribute("fill", "#555555");
+
+  UndoHistory* history = scribbleDoc ? scribbleDoc->history : NULL;
+  if(history) history->startAction(page->getPageNum());
+  page->contentNode->addChild(expressionNode);
   page->contentNode->addChild(resultNode);
+  if(history) {
+    SvgNodeAddedItem* expressionItem = new SvgNodeAddedItem(page, expressionNode);
+    expressionItem->setOnChanged([this, page, box]() { evaluateCasCells(page, box); });
+    history->addItem(expressionItem);
+    SvgNodeAddedItem* resultItem = new SvgNodeAddedItem(page, resultNode);
+    resultItem->setOnChanged([this, page, box]() { evaluateCasCells(page, box); });
+    history->addItem(resultItem);
+    history->endAction();
+  }
 
   evaluateCasCells(page, box);
 }
@@ -2196,7 +2215,16 @@ void ScribbleArea::updateCasCell(Page* page, SvgRect* box, int index, const std:
   std::vector<SvgText*> cells = casNodes(page, box, "cas-cell");
   if(index < 0 || index >= int(cells.size()))
     return;
+  std::string oldText = cells[index]->text();
   cells[index]->setText(expression.c_str());
+  UndoHistory* history = scribbleDoc ? scribbleDoc->history : NULL;
+  if(history) {
+    history->startAction(page->getPageNum());
+    SvgTextChangedItem* item = new SvgTextChangedItem(page, cells[index], oldText, expression);
+    item->setOnChanged([this, page, box]() { evaluateCasCells(page, box); });
+    history->addItem(item);
+    history->endAction();
+  }
   evaluateCasCells(page, box);
 }
 
@@ -2303,10 +2331,19 @@ void ScribbleArea::clearCasCells(Page* page, SvgRect* box)
       continue;
     remove.push_back(node);
   }
+  UndoHistory* history = scribbleDoc ? scribbleDoc->history : NULL;
+  if(history) history->startAction(page->getPageNum());
   for(SvgNode* node : remove) {
     page->contentNode->removeChild(node);
-    node->deleteFromExt();
+    if(history) {
+      SvgNodeRemovedItem* item = new SvgNodeRemovedItem(page, node);
+      item->setOnChanged([this, page, box]() { evaluateCasCells(page, box); });
+      history->addItem(item);
+    }
+    else
+      node->deleteFromExt();
   }
+  if(history) history->endAction();
   dirtyScreen(rect);
 }
 

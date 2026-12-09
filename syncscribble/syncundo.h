@@ -4,6 +4,9 @@
 #include "ulib/fileutil.h"
 #include "page.h"
 
+#include <functional>
+#include <string>
+
 #define UNDO_ITEM_METHODS \
   void undo() override; \
   void redo() override; \
@@ -44,6 +47,10 @@ public:
   static constexpr unsigned int PAGE_ADDED_ITEM        = 0x00010010;
   static constexpr unsigned int PAGE_DELETED_ITEM      = 0x00020010;
   static constexpr unsigned int DISABLED_ITEM          = 0x00008000;
+  static constexpr unsigned int SVG_NODE_ITEM          = 0x00000020;
+  static constexpr unsigned int SVG_NODE_ADDED_ITEM    = 0x00010020;
+  static constexpr unsigned int SVG_NODE_REMOVED_ITEM  = 0x00020020;
+  static constexpr unsigned int SVG_TEXT_CHANGED_ITEM  = 0x00030020;
   virtual unsigned int type() const { return 0; }
 
   static constexpr int SAVED_STATE_DISCARDED = INT_MAX/2;
@@ -133,6 +140,52 @@ public:
   StrokeTransformItem(Element* s_, Page* p_, const ScribbleTransform& tf) : StrokeUndoItem(s_, p_), transform(tf) {}
   UNDO_ITEM_METHODS
   unsigned int type() const override { return STROKE_TRANSFORM_ITEM; }
+};
+
+// Generic SVG node items (used by CAS section/cell nodes, which are not strokes).
+
+class SvgNodeUndoItem : public UndoHistoryItem {
+protected:
+  Page* page;
+  SvgNode* node;
+  std::function<void()> onChanged;
+public:
+  SvgNodeUndoItem(Page* page_, SvgNode* node_) : page(page_), node(node_) {}
+  void setOnChanged(const std::function<void()>& callback) { onChanged = callback; }
+  void commit() override {}
+  void serialize(IOStream&) override {}
+  unsigned int type() const override { return SVG_NODE_ITEM; }
+};
+
+class SvgNodeAddedItem : public SvgNodeUndoItem {
+public:
+  SvgNodeAddedItem(Page* page_, SvgNode* node_) : SvgNodeUndoItem(page_, node_) {}
+  void undo() override;
+  void redo() override;
+  void discard(bool undone) override;
+  unsigned int type() const override { return SVG_NODE_ADDED_ITEM; }
+};
+
+class SvgNodeRemovedItem : public SvgNodeUndoItem {
+public:
+  SvgNodeRemovedItem(Page* page_, SvgNode* node_) : SvgNodeUndoItem(page_, node_) {}
+  void undo() override;
+  void redo() override;
+  void discard(bool undone) override;
+  unsigned int type() const override { return SVG_NODE_REMOVED_ITEM; }
+};
+
+class SvgTextChangedItem : public SvgNodeUndoItem {
+private:
+  SvgText* text;
+  std::string oldText;
+  std::string newText;
+public:
+  SvgTextChangedItem(Page* page_, SvgText* text_, const std::string& old_, const std::string& new_);
+  void undo() override;
+  void redo() override;
+  void discard(bool) override {}
+  unsigned int type() const override { return SVG_TEXT_CHANGED_ITEM; }
 };
 
 // Page level undo items

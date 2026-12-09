@@ -183,6 +183,23 @@ Verified: units compile; `nix build .#write-linux` produced
 `/nix/store/j09bznsjldshwzrcpwsg3369hir2lvjw-write-3.1.0` and starts headless.
 On-display menu dismissal and PDF export await the owner.
 
+## Stage 5.5: undo for CAS nodes
+
+- Added generic SVG-node undo items (`SvgNodeAddedItem`, `SvgNodeRemovedItem`,
+  `SvgTextChangedItem`) in `syncundo`, with type bits alongside the stroke/page
+  items. `undo`/`redo` add/remove the node or swap its text; an `onChanged`
+  callback re-evaluates the section so results follow the expression.
+- Section-box creation, cell insertion, cell editing, and Clear are wrapped in
+  undo actions. `discard` deletes nodes that leave the history.
+- These items do not serialize into shared-whiteboard sync (empty `serialize`);
+  CAS undo is local to the session.
+- Note: `undo`/`redo` appends re-added nodes, so z-order may change after an
+  undo/redo; ordering for evaluation is by vertical position and is unaffected.
+
+Verified: units compile; `nix build .#write-linux` produced
+`/nix/store/9nl85dlyv9157c3wdlqssz2wg7pxp6fb-write-3.1.0` and starts headless.
+On-display undo/redo (box, add cell, edit cell, clear) awaits the owner.
+
 ## Not yet verified
 
 - No gesture recognizer or corpus exists.

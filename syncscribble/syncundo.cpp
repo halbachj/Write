@@ -71,6 +71,72 @@ void StrokeDeletedItem::discard(bool undone)
     s->deleteNode();
 }
 
+// Generic SVG node items
+
+void SvgNodeAddedItem::undo()
+{
+  if(page && page->contentNode && node)
+    page->contentNode->removeChild(node);
+  if(onChanged)
+    onChanged();
+}
+
+void SvgNodeAddedItem::redo()
+{
+  if(page && page->contentNode && node)
+    page->contentNode->addChild(node);
+  if(onChanged)
+    onChanged();
+}
+
+void SvgNodeAddedItem::discard(bool undone)
+{
+  if(undone && node)
+    node->deleteFromExt();
+}
+
+void SvgNodeRemovedItem::undo()
+{
+  if(page && page->contentNode && node)
+    page->contentNode->addChild(node);
+  if(onChanged)
+    onChanged();
+}
+
+void SvgNodeRemovedItem::redo()
+{
+  if(page && page->contentNode && node)
+    page->contentNode->removeChild(node);
+  if(onChanged)
+    onChanged();
+}
+
+void SvgNodeRemovedItem::discard(bool undone)
+{
+  if(!undone && node)
+    node->deleteFromExt();
+}
+
+SvgTextChangedItem::SvgTextChangedItem(Page* page_, SvgText* text_,
+                                       const std::string& old_, const std::string& new_)
+  : SvgNodeUndoItem(page_, text_), text(text_), oldText(old_), newText(new_) {}
+
+void SvgTextChangedItem::undo()
+{
+  if(text)
+    text->setText(oldText.c_str());
+  if(onChanged)
+    onChanged();
+}
+
+void SvgTextChangedItem::redo()
+{
+  if(text)
+    text->setText(newText.c_str());
+  if(onChanged)
+    onChanged();
+}
+
 // StrokeChangedItem - record change of stroke properties (color, width)
 void StrokeChangedItem::swapProps()
 {
