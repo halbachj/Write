@@ -94,6 +94,11 @@ undo (2.3) is not implemented. The box currently persists as a plain SVG rect.
   (`cas-cell`) plus a derived result node (`cas-result`) into the box.
 - `CasEngine::runCommand` evaluates a raw Giac command so cells can use `a=2` or
   `Factor(...)` and share Giac's environment in order.
+- The section box stores the drawn junction in `data-cas-corner-x` /
+  `data-cas-corner-y`; cells are placed at the junction plus a small inset
+  (`+8, +16`) so they sit inside the inverted L (below the top line, right of the
+  left line) rather than on the stroke. Older boxes without the attributes fall
+  back to an AABB inset.
 - Cell/result `<text>` nodes set `m_x`/`m_y` directly; the renderer uses those
   parsed coordinates (setting the `x`/`y` attribute after construction did not
   update them, so earlier cells drew at the page origin). The cell dialog now
@@ -105,8 +110,8 @@ undo (2.3) is not implemented. The box currently persists as a plain SVG rect.
   the point to page coordinates and checks box containment. The corner tap remains.
 
 Verified: the units compile; `nix build .#write-linux` produced
-`/nix/store/zpylwphziwnzrv7bp6hk1bjk1mxc7a5s-write-3.1.0` (cells + right-click +
-render fix) and starts headless.
+`/nix/store/r3j5rf444dfaq3y2cy9xwlk4fan3sydc-write-3.1.0` (cells + right-click +
+render + alignment) and starts headless.
 On-display behavior (tap the corner → menu → Add cell → cell/result appear;
 variables shared across cells) awaits the owner. Font rendering, cell spacing,
 editing existing cells, undo, and recompute-on-load are not yet implemented.

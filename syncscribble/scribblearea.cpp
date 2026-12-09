@@ -1936,6 +1936,8 @@ void ScribbleArea::detectCasShape(Element* stroke)
     box->setAttribute("fill-opacity", "0.18");
     box->setAttribute("stroke", "none");
     box->addClass("cas-section-box");
+    box->setAttr<float>("data-cas-corner-x", float(result.cornerX));
+    box->setAttr<float>("data-cas-corner-y", float(result.cornerY));
     page->contentNode->addChild(box, page->contentNode->firstChild());
   });
 }
@@ -2008,8 +2010,15 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
     return;
 
   Rect rect = box->getRect();
+  real cornerX = rect.left + 14;
+  real cornerY = rect.top + 14;
+  if(const SvgAttr* cornerXAttr = box->getAttr("data-cas-corner-x"))
+    cornerX = cornerXAttr->floatVal();
+  if(const SvgAttr* cornerYAttr = box->getAttr("data-cas-corner-y"))
+    cornerY = cornerYAttr->floatVal();
+
   Dim lineHeight = 44;
-  Point at(rect.left + 18, rect.top + 24 + Dim(cellCount) * lineHeight);
+  Point at(cornerX + 8, cornerY + 16 + Dim(cellCount) * lineHeight);
 
   SvgText* expressionNode = new SvgText();
   expressionNode->addText(expression.c_str());
