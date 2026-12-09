@@ -137,6 +137,16 @@ bool casApprox(SvgRect* box) {
   return attr && attr->intVal() != 0;
 }
 
+void casCellOrigin(SvgRect* box, real& originX, real& originY) {
+  Rect rect = box->getRect();
+  originX = rect.left + 14;
+  originY = rect.top + 14;
+  if(const SvgAttr* xAttr = box->getAttr("data-cas-corner-x"))
+    originX = xAttr->floatVal() + 8;
+  if(const SvgAttr* yAttr = box->getAttr("data-cas-corner-y"))
+    originY = yAttr->floatVal() + 16;
+}
+
 } // namespace
 
 const Dim ScribbleArea::ERASESTROKE_RADIUS = 7;
@@ -2161,15 +2171,10 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
   std::vector<SvgText*> cells = casNodes(page, box, "cas-cell");
 
   Rect rect = box->getRect();
-  real cornerX = rect.left + 14;
-  real cornerY = rect.top + 14;
-  if(const SvgAttr* cornerXAttr = box->getAttr("data-cas-corner-x"))
-    cornerX = cornerXAttr->floatVal();
-  if(const SvgAttr* cornerYAttr = box->getAttr("data-cas-corner-y"))
-    cornerY = cornerYAttr->floatVal();
-
+  real originX = 0, originY = 0;
+  casCellOrigin(box, originX, originY);
   Dim lineHeight = 44;
-  Point at(cornerX + 8, cornerY + 16 + Dim(cells.size()) * lineHeight);
+  Point at(originX, originY + Dim(cells.size()) * lineHeight);
 
   SvgText* expressionNode = new SvgText();
   expressionNode->addText(expression.c_str());
@@ -2240,10 +2245,25 @@ void ScribbleArea::evaluateCasCells(Page* page, SvgRect* box)
     expressions.push_back(cell->text());
   std::set<std::string> defined = definedFunctions(expressions);
   bool approx = casApprox(box);
+  real originX = 0, originY = 0;
+  casCellOrigin(box, originX, originY);
+  Dim lineHeight = 44;
 
   CasEngine engine;
   engine.reset();
   for(std::size_t i = 0; i < expressions.size(); ++i) {
+    if(i < cells.size()) {
+      cells[i]->m_x.clear();
+      cells[i]->m_x.push_back(originX);
+      cells[i]->m_y.clear();
+      cells[i]->m_y.push_back(originY + Dim(i) * lineHeight);
+    }
+    if(i < results.size()) {
+      results[i]->m_x.clear();
+      results[i]->m_x.push_back(originX);
+      results[i]->m_y.clear();
+      results[i]->m_y.push_back(originY + Dim(i) * lineHeight + 22);
+    }
     CasResult result = engine.runCommand(expressions[i]);
     std::string unknown = result.ok ? unknownCommand(expressions[i], result.value, defined) : std::string();
     std::string display = casDisplay(engine, result, unknown, approx);

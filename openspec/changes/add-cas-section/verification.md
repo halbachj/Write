@@ -200,6 +200,20 @@ Verified: units compile; `nix build .#write-linux` produced
 `/nix/store/9nl85dlyv9157c3wdlqssz2wg7pxp6fb-write-3.1.0` and starts headless.
 On-display undo/redo (box, add cell, edit cell, clear) awaits the owner.
 
+## Stage 5.6: cell layout normalization
+
+`evaluateCasCells` now re-stacks every cell/result from the section origin in
+vertical order on each evaluation (expression at `origin + i*44`, result at `+22`).
+The origin is the drawn junction plus an inset (`+8, +16`), falling back to the AABB
+inset for sections without junction attributes. This prevents Clear/undo/redo from
+leaving cells at stale positions and repositions legacy cells that are still inside
+the box. A cell that has drifted outside the box is still filtered by the AABB and is
+not auto-adopted.
+
+Verified: `scribblearea.cpp` compiles; `nix build .#write-linux` produced
+`/nix/store/5afn414dr5jpp70rbr0xb5hlracklca2-write-3.1.0` and starts headless. The
+weird-shape alignment may need an inset tweak once the owner reports a direction.
+
 ## Not yet verified
 
 - No gesture recognizer or corpus exists.
