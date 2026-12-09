@@ -2008,24 +2008,24 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
     return;
 
   Rect rect = box->getRect();
-  Dim lineHeight = 34;
+  Dim lineHeight = 44;
   Point at(rect.left + 18, rect.top + 24 + Dim(cellCount) * lineHeight);
 
   SvgText* expressionNode = new SvgText();
-  expressionNode->addTspan(new SvgTspan(true, expression.c_str()));
+  expressionNode->addText(expression.c_str());
   expressionNode->addClass("cas-cell");
-  expressionNode->setAttr<float>("x", float(at.x));
-  expressionNode->setAttr<float>("y", float(at.y));
+  expressionNode->m_x.push_back(at.x);
+  expressionNode->m_y.push_back(at.y);
   expressionNode->setAttribute("font-size", "18");
   expressionNode->setAttribute("font-family", "Roboto");
   expressionNode->setAttribute("fill", "#222222");
   page->contentNode->addChild(expressionNode);
 
   SvgText* resultNode = new SvgText();
-  resultNode->addTspan(new SvgTspan(true, value.c_str()));
+  resultNode->addText(value.c_str());
   resultNode->addClass("cas-result");
-  resultNode->setAttr<float>("x", float(at.x));
-  resultNode->setAttr<float>("y", float(at.y + 18));
+  resultNode->m_x.push_back(at.x);
+  resultNode->m_y.push_back(at.y + 22);
   resultNode->setAttribute("font-size", "16");
   resultNode->setAttribute("font-family", "Roboto");
   resultNode->setAttribute("fill", "#555555");

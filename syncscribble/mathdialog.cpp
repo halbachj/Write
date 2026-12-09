@@ -161,8 +161,8 @@ CasCellDialog::CasCellDialog(std::function<void(const std::string&, const CasRes
   dialogBody->addWidget(createTitledRow(_("Result:"), statusEdit));
 
   setTitle(_("CAS cell"));
-  acceptBtn = addButton(_("OK"), [this]() { submit(); });
-  cancelBtn = addButton(_("Cancel"), [this]() { finish(CANCELLED); });
+  acceptBtn = addButton(_("Insert"), [this]() { submit(); });
+  cancelBtn = addButton(_("Close"), [this]() { finish(CANCELLED); });
 }
 
 void CasCellDialog::submit() {
@@ -176,7 +176,8 @@ void CasCellDialog::submit() {
     statusEdit->setText((std::string(_("Could not evaluate: ")) + casResult.error).c_str());
     return;
   }
+  statusEdit->setText(casResult.value.c_str());
   if (onSubmit)
     onSubmit(expression, casResult);
-  finish(ACCEPTED);
+  expressionEdit->setText("");
 }

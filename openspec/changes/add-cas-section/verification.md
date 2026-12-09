@@ -94,14 +94,19 @@ undo (2.3) is not implemented. The box currently persists as a plain SVG rect.
   (`cas-cell`) plus a derived result node (`cas-result`) into the box.
 - `CasEngine::runCommand` evaluates a raw Giac command so cells can use `a=2` or
   `Factor(...)` and share Giac's environment in order.
+- Cell/result `<text>` nodes set `m_x`/`m_y` directly; the renderer uses those
+  parsed coordinates (setting the `x`/`y` attribute after construction did not
+  update them, so earlier cells drew at the page origin). The cell dialog now
+  shows the computed result in its Result field, inserts, clears the expression,
+  and stays open for more cells (Close to dismiss).
 - On desktop, right-clicking anywhere inside a section box opens the same menu:
   `ScribbleWidget` intercepts the mouse right button (via `SDL_TOUCH_MOUSEID` /
   `SDL_BUTTON_RMASK`) and calls the area's `handleCasContextMenu`, which converts
   the point to page coordinates and checks box containment. The corner tap remains.
 
 Verified: the units compile; `nix build .#write-linux` produced
-`/nix/store/d6s1ym4x9wnyk93qlkg2wcbd8f7494bc-write-3.1.0` (cells + right-click) and
-starts headless.
+`/nix/store/zpylwphziwnzrv7bp6hk1bjk1mxc7a5s-write-3.1.0` (cells + right-click +
+render fix) and starts headless.
 On-display behavior (tap the corner → menu → Add cell → cell/result appear;
 variables shared across cells) awaits the owner. Font rendering, cell spacing,
 editing existing cells, undo, and recompute-on-load are not yet implemented.
