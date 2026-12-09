@@ -1581,6 +1581,13 @@ void ScribbleArea::doPressEvent(const InputEvent& event)
       prevPos = pos;
       return;
     }
+    SvgRect* moveTarget = casMoveHit(pos);
+    if(moveTarget) {
+      casMoveBegin(moveTarget, pos);
+      currMode = MODE_NONE;
+      prevPos = pos;
+      return;
+    }
   }
 
   // offset should be a property of RuledSelector, not Page, but this is easier for now
@@ -1850,6 +1857,11 @@ void ScribbleArea::doMoveEvent(const InputEvent& event)
   Point pos = dimToPageDim(screenToDim(rawpos));
   if(casResizeBox) {
     casResizeUpdate(pos);
+    prevPos = pos;
+    return;
+  }
+  if(casMoveBox) {
+    casMoveUpdate(pos);
     prevPos = pos;
     return;
   }
@@ -2436,6 +2448,161 @@ void ScribbleArea::casResizeFinish()
   }
 }
 
+SvgRect* ScribbleArea::casMoveHit(Point pos)
+{
+  if(!currPage || !currPage->contentNode)
+    return NULL;
+  SvgRect* best = NULL;
+  for(SvgNode* node : currPage->contentNode->children()) {
+    if(!node->hasClass("cas-section-box") || node->type() != SvgNode::RECT)
+      continue;
+    SvgRect* box = static_cast<SvgRect*>(node);
+    Rect rect = box->getRect();
+    if(pos.x < rect.left - 8 || pos.x > rect.left + 30)
+      continue;
+    if(pos.y < rect.top - 8 || pos.y > rect.top + 30)
+      continue;
+    if(!best || rect.width() * rect.height() <
+                best->getRect().width() * best->getRect().height())
+      best = box;
+  }
+  return best;
+}
+
+void ScribbleArea::casMoveBegin(SvgRect* box, Point pos)
+{
+  casMoveBox = box;
+  casMoveStartRect = box->getRect();
+  casMoveStartPress = pos;
+  casMoveNodes.clear();
+  casMoveOrigins.clear();
+  std::vector<SvgText*> nodes = casNodes(currPage, box, "cas-cell");
+  std::vector<SvgText*> results = casNodes(currPage, box, "cas-result");
+  nodes.insert(nodes.end(), results.begin(), results.end());
+  for(SvgText* text : nodes) {
+    if(text->m_x.empty() || text->m_y.empty())
+      continue;
+    casMoveNodes.push_back(text);
+    casMoveOrigins.push_back(Point(text->m_x.front(), text->m_y.front()));
+  }
+  casMoveHasCorner = false;
+  casMoveHasLines = false;
+  if(const SvgAttr* attr = box->getAttr("data-cas-corner-x"))
+    casMoveCornerX = attr->floatVal(), casMoveHasCorner = true;
+  if(const SvgAttr* attr = box->getAttr("data-cas-corner-y"))
+    casMoveCornerY = attr->floatVal();
+  if(const SvgAttr* attr = box->getAttr("data-cas-line-x"))
+    casMoveLineX = attr->floatVal(), casMoveHasLines = true;
+  if(const SvgAttr* attr = box->getAttr("data-cas-line-y"))
+    casMoveLineY = attr->floatVal();
+}
+
+void ScribbleArea::casMoveUpdate(Point pos)
+{
+  if(!casMoveBox)
+    return;
+  real dx = pos.x - casMoveStartPress.x;
+  real dy = pos.y - casMoveStartPress.y;
+  Rect oldRect = casMoveBox->getRect();
+  Rect newRect = casMoveStartRect;
+  newRect.translate(dx, dy);
+  casMoveBox->setRect(newRect);
+  for(std::size_t i = 0; i < casMoveNodes.size(); ++i) {
+    SvgText* text = casMoveNodes[i];
+    text->m_x.clear();
+    text->m_x.push_back(casMoveOrigins[i].x + dx);
+    text->m_y.clear();
+    text->m_y.push_back(casMoveOrigins[i].y + dy);
+  }
+  if(casMoveHasLines) {
+    casMoveBox->setAttr<float>("data-cas-line-x", float(casMoveLineX + dx));
+    casMoveBox->setAttr<float>("data-cas-line-y", float(casMoveLineY + dy));
+  }
+  if(casMoveHasCorner) {
+    casMoveBox->setAttr<float>("data-cas-corner-x", float(casMoveCornerX + dx));
+    casMoveBox->setAttr<float>("data-cas-corner-y", float(casMoveCornerY + dy));
+  }
+  dirtyScreen(oldRect);
+  dirtyScreen(newRect);
+}
+
+void ScribbleArea::casMoveRestore()
+{
+  if(!casMoveBox)
+    return;
+  SvgRect* box = casMoveBox;
+  Rect rect = box->getRect();
+  box->setRect(casMoveStartRect);
+  for(std::size_t i = 0; i < casMoveNodes.size(); ++i) {
+    SvgText* text = casMoveNodes[i];
+    text->m_x.clear();
+    text->m_x.push_back(casMoveOrigins[i].x);
+    text->m_y.clear();
+    text->m_y.push_back(casMoveOrigins[i].y);
+  }
+  if(casMoveHasLines) {
+    box->setAttr<float>("data-cas-line-x", float(casMoveLineX));
+    box->setAttr<float>("data-cas-line-y", float(casMoveLineY));
+  }
+  if(casMoveHasCorner) {
+    box->setAttr<float>("data-cas-corner-x", float(casMoveCornerX));
+    box->setAttr<float>("data-cas-corner-y", float(casMoveCornerY));
+  }
+  dirtyScreen(rect);
+  dirtyScreen(casMoveStartRect);
+  casMoveBox = NULL;
+  casMoveNodes.clear();
+  casMoveOrigins.clear();
+}
+
+void ScribbleArea::casMoveFinish()
+{
+  if(!casMoveBox)
+    return;
+  real dx = prevPos.x - casMoveStartPress.x;
+  real dy = prevPos.y - casMoveStartPress.y;
+  bool moved = std::abs(dx) + std::abs(dy) >= 4;
+  if(!moved) {
+    SvgRect* box = casMoveBox;
+    casMoveRestore();
+    // a tap on the corner opens the section menu
+    if(app && currPage)
+      app->showCasSectionMenu(this, currPage, box);
+    return;
+  }
+
+  SvgRect* box = casMoveBox;
+  Rect oldRect = casMoveStartRect;
+  Rect newRect = box->getRect();
+  UndoHistory* history = scribbleDoc ? scribbleDoc->history : NULL;
+  if(history) {
+    history->startAction(currPage->getPageNum());
+    history->addItem(new SvgRectChangedItem(currPage, box, oldRect, newRect));
+    for(std::size_t i = 0; i < casMoveNodes.size(); ++i) {
+      SvgText* text = casMoveNodes[i];
+      Point oldPos = casMoveOrigins[i];
+      Point newPos(oldPos.x + dx, oldPos.y + dy);
+      history->addItem(new SvgTextPosChangedItem(currPage, text, oldPos, newPos));
+    }
+    if(casMoveHasLines) {
+      history->addItem(new SvgAttrFloatChangedItem(currPage, box, "data-cas-line-x",
+                                                   float(casMoveLineX), float(casMoveLineX + dx)));
+      history->addItem(new SvgAttrFloatChangedItem(currPage, box, "data-cas-line-y",
+                                                   float(casMoveLineY), float(casMoveLineY + dy)));
+    }
+    if(casMoveHasCorner) {
+      history->addItem(new SvgAttrFloatChangedItem(currPage, box, "data-cas-corner-x",
+                                                   float(casMoveCornerX), float(casMoveCornerX + dx)));
+      history->addItem(new SvgAttrFloatChangedItem(currPage, box, "data-cas-corner-y",
+                                                   float(casMoveCornerY), float(casMoveCornerY + dy)));
+    }
+    history->endAction();
+  }
+  casMoveBox = NULL;
+  casMoveNodes.clear();
+  casMoveOrigins.clear();
+}
+
 void ScribbleArea::toggleCasApprox(Page* page, SvgRect* box)
 {
   if(!page || !box)
@@ -2563,6 +2730,10 @@ void ScribbleArea::doReleaseEvent(const InputEvent& event)
 {
   if(casResizeBox) {
     casResizeFinish();
+    return;
+  }
+  if(casMoveBox) {
+    casMoveFinish();
     return;
   }
 
@@ -2935,6 +3106,8 @@ void ScribbleArea::doCancelAction(bool refresh)
     dirtyScreen(rect);
     dirtyScreen(casResizeStartRect);
   }
+  if(casMoveBox)
+    casMoveRestore();
   // Should we also call BookmarkView's doCancelAction() in case it's scrolling?
   ScribbleView::doCancelAction();
   switch(currMode) {

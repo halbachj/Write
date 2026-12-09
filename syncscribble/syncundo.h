@@ -52,6 +52,8 @@ public:
   static constexpr unsigned int SVG_NODE_REMOVED_ITEM  = 0x00020020;
   static constexpr unsigned int SVG_TEXT_CHANGED_ITEM  = 0x00030020;
   static constexpr unsigned int SVG_RECT_CHANGED_ITEM  = 0x00040020;
+  static constexpr unsigned int SVG_TEXT_POS_CHANGED_ITEM = 0x00050020;
+  static constexpr unsigned int SVG_ATTR_CHANGED_ITEM  = 0x00060020;
   virtual unsigned int type() const { return 0; }
 
   static constexpr int SAVED_STATE_DISCARDED = INT_MAX/2;
@@ -187,6 +189,33 @@ public:
   void redo() override;
   void discard(bool) override {}
   unsigned int type() const override { return SVG_TEXT_CHANGED_ITEM; }
+};
+
+class SvgTextPosChangedItem : public SvgNodeUndoItem {
+private:
+  SvgText* text;
+  Point oldPos;
+  Point newPos;
+public:
+  SvgTextPosChangedItem(Page* page_, SvgText* text_, const Point& old_, const Point& new_);
+  void undo() override;
+  void redo() override;
+  void discard(bool) override {}
+  unsigned int type() const override { return SVG_TEXT_POS_CHANGED_ITEM; }
+};
+
+class SvgAttrFloatChangedItem : public SvgNodeUndoItem {
+private:
+  std::string name;
+  float oldVal;
+  float newVal;
+public:
+  SvgAttrFloatChangedItem(Page* page_, SvgNode* node_, const std::string& name_,
+                          float old_, float new_);
+  void undo() override;
+  void redo() override;
+  void discard(bool) override {}
+  unsigned int type() const override { return SVG_ATTR_CHANGED_ITEM; }
 };
 
 class SvgRectChangedItem : public SvgNodeUndoItem {

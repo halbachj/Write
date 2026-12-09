@@ -146,6 +146,55 @@ void SvgTextChangedItem::redo()
     onChanged();
 }
 
+static void setTextPos(SvgText* text, const Point& pos)
+{
+  if(!text)
+    return;
+  text->m_x.clear();
+  text->m_x.push_back(pos.x);
+  text->m_y.clear();
+  text->m_y.push_back(pos.y);
+}
+
+SvgTextPosChangedItem::SvgTextPosChangedItem(Page* page_, SvgText* text_,
+                                             const Point& old_, const Point& new_)
+  : SvgNodeUndoItem(page_, text_), text(text_), oldPos(old_), newPos(new_) {}
+
+void SvgTextPosChangedItem::undo()
+{
+  setTextPos(text, oldPos);
+  if(onChanged)
+    onChanged();
+}
+
+void SvgTextPosChangedItem::redo()
+{
+  setTextPos(text, newPos);
+  if(onChanged)
+    onChanged();
+}
+
+SvgAttrFloatChangedItem::SvgAttrFloatChangedItem(Page* page_, SvgNode* node_,
+                                                 const std::string& name_,
+                                                 float old_, float new_)
+  : SvgNodeUndoItem(page_, node_), name(name_), oldVal(old_), newVal(new_) {}
+
+void SvgAttrFloatChangedItem::undo()
+{
+  if(node)
+    node->setAttr<float>(name.c_str(), oldVal);
+  if(onChanged)
+    onChanged();
+}
+
+void SvgAttrFloatChangedItem::redo()
+{
+  if(node)
+    node->setAttr<float>(name.c_str(), newVal);
+  if(onChanged)
+    onChanged();
+}
+
 SvgRectChangedItem::SvgRectChangedItem(Page* page_, SvgRect* rect_,
                                        const Rect& old_, const Rect& new_)
   : SvgNodeUndoItem(page_, rect_), rect(rect_), oldRect(old_), newRect(new_) {}

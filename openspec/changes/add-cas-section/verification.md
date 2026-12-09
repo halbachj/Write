@@ -248,13 +248,35 @@ compile with the packaged toolchain; the final build including the z-order fix,
 `/nix/store/11cxdv6l13mmhl4cn4qr47c1429c4nsl-write-3.1.0` and it starts headless.
 On-display delete/resize/undo awaits the owner.
 
+## Stage 7: move a section
+
+- Pressing near the **top-left corner** (the drawn loop) and dragging moves the
+  region plus its cells/results; a tap without movement opens the section menu
+  instead, preserving the previous corner behaviour.
+- The move translates the box rect, all cell/result positions, and the stored
+  junction attributes (`data-cas-line-x/y`, `data-cas-corner-x/y`) together, so a
+  later recompute lays cells out at the moved location rather than snapping back.
+- Release records rect, text-position, and attribute changes as one undo action;
+  cancel restores the pre-drag position. The drawn ink is not moved (only the
+  region/cells), matching resize behaviour.
+- New undo items: `SvgTextPosChangedItem` and `SvgAttrFloatChangedItem`; like the
+  other SVG-node items they do not serialize into shared-whiteboard sync.
+
+Owner test of the previous stage passed all seven checks (line origin, delete
+section + undo, delete cell + undo, drag resize + undo, auto-grow, overlapping
+sections, save/reopen).
+
+Verified: units compile; `nix build .#write-linux` produced
+`/nix/store/cyn7rfraf89xv09i9v504n1h2v96f049-write-3.1.0` and it starts headless.
+On-display move-drag and its undo await the owner.
+
 ## Not yet verified
 
-- On-display verification of the latest stages: cell origin from a weirdly drawn
-  shape, Delete cell / Delete section and their undo, the bottom-right resize drag
-  and its undo, and overlapping-section isolation with stable ids.
-- Save/reopen round-trip of `data-cas-id`, `data-cas-section`, and the resized box
-  geometry, plus preservation of unrelated ink/metadata.
+- On-display verification of the top-left move drag and its undo (and that a
+  recompute after moving keeps the cells at the moved location).
+- Save/reopen round-trip of `data-cas-id`, `data-cas-section`, the resized box
+  geometry, and a moved section's translated junction attributes, plus
+  preservation of unrelated ink/metadata.
 - Export rendering of the shape, box, expressions, and derived results.
 - No owner review of the input/rendering/serialization changes has occurred.
 

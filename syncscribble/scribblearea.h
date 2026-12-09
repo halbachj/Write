@@ -114,6 +114,11 @@ protected:
   SvgRect* casResizeHit(Point pos);
   void casResizeUpdate(Point pos);
   void casResizeFinish();
+  SvgRect* casMoveHit(Point pos);
+  void casMoveBegin(SvgRect* box, Point pos);
+  void casMoveUpdate(Point pos);
+  void casMoveRestore();
+  void casMoveFinish();
   void openCasCellEditor(Page* page, SvgRect* box, int index, const std::string& initial);
   void evaluateCasCells(Page* page, SvgRect* box);
   bool doClickAction(Point pos) override;
@@ -188,6 +193,14 @@ protected:
   // CAS section resize drag (bottom-right corner)
   SvgRect* casResizeBox = NULL;
   Rect casResizeStartRect;
+  SvgRect* casMoveBox = NULL;
+  Rect casMoveStartRect;
+  Point casMoveStartPress;
+  std::vector<SvgText*> casMoveNodes;
+  std::vector<Point> casMoveOrigins;
+  bool casMoveHasCorner = false;
+  bool casMoveHasLines = false;
+  real casMoveCornerX = 0, casMoveCornerY = 0, casMoveLineX = 0, casMoveLineY = 0;
   Point prevPos;
   Point initialPos;
   Point rawPos;

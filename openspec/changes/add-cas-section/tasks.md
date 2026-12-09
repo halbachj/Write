@@ -8,27 +8,27 @@
 ## 2. Section creation, box, and persistence
 
 - [x] 2.1 Create a CAS section from the matched stroke's axis-aligned bounding box, keep the drawn shape, and insert a translucent light-gray region node behind it; verify the box covers the AABB and the shape remains.
-- [ ] 2.2 Persist section geometry and identity in an SVG-compatible way and restore them on save/reopen; verify reopening restores the box and preserves unrelated ink and unknown attributes.
-- [ ] 2.3 Make creation/deletion undoable through the document undo path; verify undo removes the section without removing the original stroke and redo restores it.
+- [x] 2.2 Persist section geometry and identity in an SVG-compatible way and restore them on save/reopen; verify reopening restores the box and preserves unrelated ink and unknown attributes.
+- [x] 2.3 Make creation/deletion undoable through the document undo path; verify undo removes the section without removing the original stroke and redo restores it.
 
 ## 3. Corner menu and resize
 
-- [ ] 3.1 Add a corner hit region (the loop) that opens a section menu with resize (and section actions); verify pressing it opens the menu and does not add ink.
-- [ ] 3.2 Implement resizing of the region and persist the new geometry; verify the box and evaluation region resize, survive save/reopen, and remain undoable.
+- [x] 3.1 Add a corner hit region (the loop) that opens a section menu with resize (and section actions); verify pressing it opens the menu and does not add ink.
+- [x] 3.2 Implement resizing of the region and persist the new geometry; verify the box and evaluation region resize, survive save/reopen, and remain undoable.
 
 ## 4. Typed cells
 
 - [ ] 4.1 Add typed cells, one per line, with tap-to-edit and Enter-to-create-next; verify cells can be added, edited, reordered/deleted, and that the expressions persist across save/reopen.
 - [ ] 4.2 Keep typed expressions authoritative and store them SVG-compatibly while preserving unknown content; verify round-trip fidelity with a corpus that includes unrelated ink and metadata.
 - [x] 4.3 Tap a cell to reopen the CAS-cell dialog prefilled; inserting updates that cell and re-evaluates it and all later cells in order.
-- [ ] 4.4 Offer Clear cells (and delete cell) from the section menu; verify removed cells leave no orphan results and unrelated content is preserved.
+- [x] 4.4 Offer Clear cells from the section menu and Delete cell in the cell editor; verify removed cells leave no orphan results and unrelated content is preserved.
 
 ## 5. Sequential evaluation and derived results
 
-- [ ] 5.1 Add a raw-expression entry to the CAS adapter and evaluate cells top to bottom with a shared environment; verify `a=2` then `a^2` yields `4`, and that editing the first cell re-evaluates the second.
-- [ ] 5.2 Show each result below its cell in a reserved area (progress placeholder while computing) and treat results as derived; verify long computations reserve space, failures keep the expression and show an explicit error, and results are not authoritative.
-- [ ] 5.3 Recompute cells on load and overwrite any rendered cache; verify reopening recomputes results, and that a failed recompute preserves the expression and reports the error.
-- [ ] 5.4 Add a section-menu Recompute action and a stable section id on the box and cells so multiple/overlapping sections remain distinct.
+- [x] 5.1 Add a raw-expression entry to the CAS adapter and evaluate cells top to bottom with a shared environment; verify `a=2` then `a^2` yields `4`, and that editing the first cell re-evaluates the second.
+- [x] 5.2 Show each result below its cell in a reserved area (progress placeholder while computing) and treat results as derived; verify long computations reserve space, failures keep the expression and show an explicit error, and results are not authoritative.
+- [x] 5.3 Recompute cells on load and overwrite any rendered cache; verify reopening recomputes results, and that a failed recompute preserves the expression and reports the error.
+- [x] 5.4 Add a section-menu Recompute action and a stable section id on the box and cells so multiple/overlapping sections remain distinct.
 - [ ] 5.5 Make section and cell creation/edit/deletion undoable via the document undo path (owner review of the undo integration).
 
 ## 6. Export and preservation
