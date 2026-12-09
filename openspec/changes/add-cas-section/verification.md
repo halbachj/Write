@@ -149,8 +149,26 @@ owner.
 On-display verification (tap a cell, edit it, see later cells update) awaits the
 owner. Deletion, recompute-on-load, and undo are still open.
 
+Owner on-display: right-click editing works, the hit area feels good, and it also
+worked on an already-saved document. The tap path is retained but desktop uses
+right-click.
+
 Verified: `scribblearea.cpp` compiles; `nix build .#write-linux` produced
 `/nix/store/dxi6qprf1j98iikdxpc00jbssrk0kc75-write-3.1.0` and starts headless.
+
+## Stage 4.4 / 5.3: clear, recompute, and reload
+
+- Section menu gains **Recompute** (re-evaluate the section) and **Clear** (remove
+  the section's cell/result text nodes; unrelated content preserved).
+- `ScribbleDoc::openDocument` calls each area's `recomputeCasSections()`, which
+  re-evaluates every section on the currently loaded pages in order, so stored
+  results are refreshed on open.
+- Clear removes and deletes only the box's cell/result text nodes.
+
+Verified: units compile; `nix build .#write-linux` produced
+`/nix/store/z3qxyy53ssq5wi1w46aqvnx3k985h1yf-write-3.1.0` and starts headless.
+On-display (Recompute/Clear, reopen a document) awaits the owner. Undo and
+section-id tagging remain open.
 
 ## Not yet verified
 

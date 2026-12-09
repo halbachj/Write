@@ -2814,13 +2814,31 @@ void ScribbleApp::showCasSectionMenu(ScribbleArea* owner, Page* page, SvgRect* b
       if(area && target && targetBox)
         area->toggleCasApprox(target, targetBox);
     };
+    Button* recomputeBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_accept.svg"), _("Recompute"), true);
+    recomputeBtn->onClicked = [this]() {
+      ScribbleArea* area = casSectionOwner;
+      Page* target = casSectionPage;
+      SvgRect* targetBox = casSectionBox;
+      if(area && target && targetBox)
+        area->recomputeCasSection(target, targetBox);
+    };
+    Button* clearBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_discard.svg"), _("Clear"), true);
+    clearBtn->onClicked = [this]() {
+      ScribbleArea* area = casSectionOwner;
+      Page* target = casSectionPage;
+      SvgRect* targetBox = casSectionBox;
+      if(area && target && targetBox)
+        area->clearCasCells(target, targetBox);
+    };
     Button* closeBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_cancel.svg"), _("Close"), true);
     closeBtn->onClicked = [this]() { dismissCasSectionMenu(); };
 
     casSectionBar->addWidget(casSectionText);
     casSectionBar->addWidget(createStretch());
     casSectionBar->addWidget(addBtn);
+    casSectionBar->addWidget(recomputeBtn);
     casSectionBar->addWidget(approxBtn);
+    casSectionBar->addWidget(clearBtn);
     casSectionBar->addWidget(closeBtn);
     win->selectFirst("#notify-toolbar-container")->addWidget(casSectionBar);
   }

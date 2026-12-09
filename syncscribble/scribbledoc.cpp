@@ -244,6 +244,8 @@ Document::loadresult_t ScribbleDoc::openDocument(IOStream* strm, bool delayload)
     view->gotoPos(pagenum, pos, false);
   }
   pageSizeChanged();  // pageCountChanged() is only for changes due to editing
+  for(ScribbleArea* view : views)
+    view->recomputeCasSections();
   // no ghost page if any load errors to suggest user not modify document
   if((res == Document::LOAD_OK || res == Document::LOAD_EMPTYDOC) && scribbleMode)
     ghostPage.reset(generatePage(INT_MAX));

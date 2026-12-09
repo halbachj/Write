@@ -2265,6 +2265,51 @@ void ScribbleArea::toggleCasApprox(Page* page, SvgRect* box)
   evaluateCasCells(page, box);
 }
 
+void ScribbleArea::recomputeCasSection(Page* page, SvgRect* box)
+{
+  evaluateCasCells(page, box);
+}
+
+void ScribbleArea::recomputeCasSections()
+{
+  if(!scribbleDoc || !scribbleDoc->document)
+    return;
+  for(Page* page : scribbleDoc->document->pages) {
+    if(!page || !page->contentNode)
+      continue;
+    for(SvgNode* node : page->contentNode->children()) {
+      if(!node->hasClass("cas-section-box") || node->type() != SvgNode::RECT)
+        continue;
+      evaluateCasCells(page, static_cast<SvgRect*>(node));
+    }
+  }
+}
+
+void ScribbleArea::clearCasCells(Page* page, SvgRect* box)
+{
+  if(!page || !box || !page->contentNode)
+    return;
+  Rect rect = box->getRect();
+  std::vector<SvgNode*> remove;
+  for(SvgNode* node : page->contentNode->children()) {
+    if(!node->hasClass("cas-cell") && !node->hasClass("cas-result"))
+      continue;
+    if(node->type() != SvgNode::TEXT)
+      continue;
+    SvgText* text = static_cast<SvgText*>(node);
+    if(text->m_x.empty() || text->m_y.empty())
+      continue;
+    if(!rect.contains(Point(text->m_x.front(), text->m_y.front())))
+      continue;
+    remove.push_back(node);
+  }
+  for(SvgNode* node : remove) {
+    page->contentNode->removeChild(node);
+    node->deleteFromExt();
+  }
+  dirtyScreen(rect);
+}
+
 void ScribbleArea::doReleaseEvent(const InputEvent& event)
 {
   // MODE_PAGESEL is unique in that it involves also clicking on pages
