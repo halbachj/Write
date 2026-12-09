@@ -137,7 +137,9 @@ owner.
 ## Stage 4.3: tap-to-edit cells
 
 - A small tap inside the box on a cell's vertical band (expression or its result)
-  opens the CAS-cell dialog prefilled with that cell's expression. Inserting rewrites
+  opens the CAS-cell dialog prefilled with that cell's expression. On desktop the
+  reliable path is **right-click on a cell**, which opens the same editor;
+  right-click elsewhere in the box still opens the section menu. Inserting rewrites
   the cell text and re-evaluates every cell in order, refreshing all result nodes.
 - Insertion and approximation now share one evaluator (`evaluateCasCells`): reset,
   replay cells top-to-bottom, apply exact/approx/error/unknown display.
@@ -148,7 +150,7 @@ On-display verification (tap a cell, edit it, see later cells update) awaits the
 owner. Deletion, recompute-on-load, and undo are still open.
 
 Verified: `scribblearea.cpp` compiles; `nix build .#write-linux` produced
-`/nix/store/lpxjnyxj3pw15zmhsy8hikwynf6ghrnq-write-3.1.0` and starts headless.
+`/nix/store/dxi6qprf1j98iikdxpc00jbssrk0kc75-write-3.1.0` and starts headless.
 
 ## Not yet verified
 

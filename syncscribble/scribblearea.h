@@ -106,6 +106,7 @@ protected:
   void detectCasShape(Element* stroke);
   bool handleCasCornerTap(Element* stroke);
   bool handleCasCellTap(Element* stroke);
+  void openCasCellEditor(Page* page, SvgRect* box, int index, const std::string& initial);
   void evaluateCasCells(Page* page, SvgRect* box);
   bool doClickAction(Point pos) override;
   void doDblClickAction(Point pos) override;

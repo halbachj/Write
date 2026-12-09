@@ -2108,12 +2108,33 @@ bool ScribbleArea::handleCasContextMenu(Point localPos)
     if(!node->hasClass("cas-section-box") || node->type() != SvgNode::RECT)
       continue;
     SvgRect* box = static_cast<SvgRect*>(node);
-    if(box->getRect().contains(pos)) {
-      app->showCasSectionMenu(this, currPage, box);
-      return true;
+    if(!box->getRect().contains(pos))
+      continue;
+    std::vector<SvgText*> cells = casNodes(currPage, box, "cas-cell");
+    for(std::size_t i = 0; i < cells.size(); ++i) {
+      SvgText* cell = cells[i];
+      if(cell->m_x.empty() || cell->m_y.empty())
+        continue;
+      real cellX = cell->m_x.front();
+      real cellY = cell->m_y.front();
+      if(pos.x >= cellX - 6 && pos.y >= cellY - 20 && pos.y <= cellY + 30) {
+        openCasCellEditor(currPage, box, int(i), cell->text());
+        return true;
+      }
     }
+    app->showCasSectionMenu(this, currPage, box);
+    return true;
   }
   return false;
+}
+
+void ScribbleArea::openCasCellEditor(Page* page, SvgRect* box, int index, const std::string& initial)
+{
+  ScribbleApp::asyncDialog(new CasCellDialog(
+      [this, page, box, index](const std::string& expr, const CasResult&) {
+        updateCasCell(page, box, index, expr);
+      },
+      initial));
 }
 
 void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& expression)
@@ -2227,14 +2248,7 @@ bool ScribbleArea::handleCasCellTap(Element* stroke)
       real cellX = cell->m_x.front();
       real cellY = cell->m_y.front();
       if(tap.x >= cellX - 6 && tap.y >= cellY - 20 && tap.y <= cellY + 30) {
-        Page* page = currPage;
-        int index = int(i);
-        std::string initial = cell->text();
-        ScribbleApp::asyncDialog(new CasCellDialog(
-            [this, page, box, index](const std::string& expr, const CasResult&) {
-              updateCasCell(page, box, index, expr);
-            },
-            initial));
+        openCasCellEditor(currPage, box, int(i), cell->text());
         return true;
       }
     }
