@@ -51,6 +51,7 @@ public:
   static constexpr unsigned int SVG_NODE_ADDED_ITEM    = 0x00010020;
   static constexpr unsigned int SVG_NODE_REMOVED_ITEM  = 0x00020020;
   static constexpr unsigned int SVG_TEXT_CHANGED_ITEM  = 0x00030020;
+  static constexpr unsigned int SVG_RECT_CHANGED_ITEM  = 0x00040020;
   virtual unsigned int type() const { return 0; }
 
   static constexpr int SAVED_STATE_DISCARDED = INT_MAX/2;
@@ -186,6 +187,19 @@ public:
   void redo() override;
   void discard(bool) override {}
   unsigned int type() const override { return SVG_TEXT_CHANGED_ITEM; }
+};
+
+class SvgRectChangedItem : public SvgNodeUndoItem {
+private:
+  SvgRect* rect;
+  Rect oldRect;
+  Rect newRect;
+public:
+  SvgRectChangedItem(Page* page_, SvgRect* rect_, const Rect& old_, const Rect& new_);
+  void undo() override;
+  void redo() override;
+  void discard(bool) override {}
+  unsigned int type() const override { return SVG_RECT_CHANGED_ITEM; }
 };
 
 // Page level undo items

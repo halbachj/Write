@@ -2833,6 +2833,15 @@ void ScribbleApp::showCasSectionMenu(ScribbleArea* owner, Page* page, SvgRect* b
       if(area && target && targetBox)
         area->clearCasCells(target, targetBox);
     };
+    Button* deleteBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_discard.svg"), _("Delete section"), true);
+    deleteBtn->onClicked = [this]() {
+      ScribbleArea* area = casSectionOwner;
+      Page* target = casSectionPage;
+      SvgRect* targetBox = casSectionBox;
+      dismissCasSectionMenu();
+      if(area && target && targetBox)
+        area->deleteCasSection(target, targetBox);
+    };
     Button* closeBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_cancel.svg"), _("Close"), true);
     closeBtn->onClicked = [this]() { dismissCasSectionMenu(); };
 
@@ -2842,6 +2851,7 @@ void ScribbleApp::showCasSectionMenu(ScribbleArea* owner, Page* page, SvgRect* b
     casSectionBar->addWidget(recomputeBtn);
     casSectionBar->addWidget(approxBtn);
     casSectionBar->addWidget(clearBtn);
+    casSectionBar->addWidget(deleteBtn);
     casSectionBar->addWidget(closeBtn);
     win->selectFirst("#notify-toolbar-container")->addWidget(casSectionBar);
   }

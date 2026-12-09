@@ -136,8 +136,9 @@ void MathDialog::copyResult() {
 }
 
 CasCellDialog::CasCellDialog(std::function<void(const std::string&, const CasResult&)> _onSubmit,
-                             const std::string& initial)
-  : Dialog(createDialogNode()), onSubmit(_onSubmit) {
+                             const std::string& initial,
+                             std::function<void()> _onDelete)
+  : Dialog(createDialogNode()), onSubmit(_onSubmit), onDelete(_onDelete) {
   Rect pbbox = ScribbleApp::win->winBounds();
   setWinBounds(Rect::centerwh(
       pbbox.center(),
@@ -162,6 +163,12 @@ CasCellDialog::CasCellDialog(std::function<void(const std::string&, const CasRes
 
   setTitle(_("CAS cell"));
   acceptBtn = addButton(_("Insert"), [this]() { submit(); });
+  if(onDelete)
+    addButton(_("Delete cell"), [this]() {
+      std::function<void()> remove = onDelete;
+      finish(CANCELLED);
+      remove();
+    });
   cancelBtn = addButton(_("Close"), [this]() { finish(CANCELLED); });
 }
 

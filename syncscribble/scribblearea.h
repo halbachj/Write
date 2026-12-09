@@ -60,6 +60,8 @@ public:
   void recomputeCasSections();
   void recomputeCasSection(Page* page, SvgRect* box);
   void clearCasCells(Page* page, SvgRect* box);
+  void deleteCasCell(Page* page, SvgRect* box, int index);
+  void deleteCasSection(Page* page, SvgRect* box);
   bool handleCasContextMenu(Point pos) override;
   void createHyperRef(Element* b, const StrokeProperties* props = NULL) { setSelProperties(props, NULL, b); }
   void createHyperRef(const char* target, const StrokeProperties* props = NULL) { setSelProperties(props, target); }
@@ -109,6 +111,9 @@ protected:
   void detectCasShape(Element* stroke);
   bool handleCasCornerTap(Element* stroke);
   bool handleCasCellTap(Element* stroke);
+  SvgRect* casResizeHit(Point pos);
+  void casResizeUpdate(Point pos);
+  void casResizeFinish();
   void openCasCellEditor(Page* page, SvgRect* box, int index, const std::string& initial);
   void evaluateCasCells(Page* page, SvgRect* box);
   bool doClickAction(Point pos) override;
@@ -180,6 +185,9 @@ protected:
   void drawScreen(Painter* painter, const Rect& dirty) override;
 
   int currMode;
+  // CAS section resize drag (bottom-right corner)
+  SvgRect* casResizeBox = NULL;
+  Rect casResizeStartRect;
   Point prevPos;
   Point initialPos;
   Point rawPos;

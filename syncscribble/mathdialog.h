@@ -30,7 +30,8 @@ private:
 class CasCellDialog : public Dialog {
 public:
   CasCellDialog(std::function<void(const std::string&, const CasResult&)> onSubmit,
-                const std::string& initial = std::string());
+                const std::string& initial = std::string(),
+                std::function<void()> onDelete = std::function<void()>());
 
   void submit();
 
@@ -39,4 +40,5 @@ private:
   TextEdit* expressionEdit = NULL;
   TextEdit* statusEdit = NULL;
   std::function<void(const std::string&, const CasResult&)> onSubmit;
+  std::function<void()> onDelete;
 };

@@ -10,6 +10,7 @@
 #include <cctype>
 #include <cmath>
 #include <set>
+#include <string>
 #include "scribbledoc.h"
 #include "scribbleapp.h"
 #include "scribblewidget.h"
@@ -97,10 +98,28 @@ std::string unknownCommand(const std::string& expression,
   return std::string();
 }
 
+std::string casAttrString(const SvgAttr* attr) {
+  return attr ? std::string(attr->stringVal(), attr->stringLen()) : std::string();
+}
+
+// Stable identity for a section. Tags cells/results so overlapping or nested
+// sections stay distinct and so cells that drift outside the box are still found.
+std::string casSectionId(SvgRect* box, bool create) {
+  if(!box)
+    return std::string();
+  std::string id = casAttrString(box->getAttr("data-cas-id"));
+  if(id.empty() && create) {
+    id = std::to_string((unsigned long long) UndoHistory::newUuid());
+    box->setAttr("data-cas-id", id.c_str());
+  }
+  return id;
+}
+
 std::vector<SvgText*> casNodes(Page* page, SvgRect* box, const char* cls) {
   std::vector<SvgText*> nodes;
   if(!page || !page->contentNode || !box)
     return nodes;
+  std::string id = casSectionId(box, true);
   Rect rect = box->getRect();
   for(SvgNode* node : page->contentNode->children()) {
     if(!node->hasClass(cls) || node->type() != SvgNode::TEXT)
@@ -108,8 +127,18 @@ std::vector<SvgText*> casNodes(Page* page, SvgRect* box, const char* cls) {
     SvgText* text = static_cast<SvgText*>(node);
     if(text->m_x.empty() || text->m_y.empty())
       continue;
-    if(rect.contains(Point(text->m_x.front(), text->m_y.front())))
-      nodes.push_back(text);
+    std::string sectionId = casAttrString(text->getAttr("data-cas-section"));
+    if(!sectionId.empty()) {
+      if(sectionId == id)
+        nodes.push_back(text);
+      continue;
+    }
+    // Untagged legacy node: adopt it into this section only if it lies inside
+    // the current box, so an unrelated node is never claimed.
+    if(!rect.contains(Point(text->m_x.front(), text->m_y.front())))
+      continue;
+    text->setAttribute("data-cas-section", id.c_str());
+    nodes.push_back(text);
   }
   std::sort(nodes.begin(), nodes.end(), [](SvgText* a, SvgText* b) {
     return a->m_y.front() < b->m_y.front();
@@ -1542,6 +1571,18 @@ void ScribbleArea::doPressEvent(const InputEvent& event)
     }
   }
 
+  // pressing the bottom-right corner of a CAS section starts a resize drag
+  if(!(event.modemod & MODEMOD_ERASE)) {
+    SvgRect* resizeTarget = casResizeHit(pos);
+    if(resizeTarget) {
+      casResizeBox = resizeTarget;
+      casResizeStartRect = resizeTarget->getRect();
+      currMode = MODE_NONE;
+      prevPos = pos;
+      return;
+    }
+  }
+
   // offset should be a property of RuledSelector, not Page, but this is easier for now
   if(currPage->yruling() == 0)
     currPage->yRuleOffset = fmod(pos.y - Page::BLANK_Y_RULING/2, Page::BLANK_Y_RULING);
@@ -1807,6 +1848,11 @@ void ScribbleArea::doMoveEvent(const InputEvent& event)
 {
   Point rawpos = Point(event.points[0].x, event.points[0].y);
   Point pos = dimToPageDim(screenToDim(rawpos));
+  if(casResizeBox) {
+    casResizeUpdate(pos);
+    prevPos = pos;
+    return;
+  }
   // tablet will happily send many points with same position
   if(pos.x == prevPos.x && pos.y == prevPos.y)
     return;
@@ -2083,6 +2129,7 @@ void ScribbleArea::detectCasShape(Element* stroke)
     box->setAttr<float>("data-cas-corner-y", float(result.cornerY));
     box->setAttr<float>("data-cas-line-x", float(result.lineX));
     box->setAttr<float>("data-cas-line-y", float(result.lineY));
+    casSectionId(box, true);
     UndoHistory* history = doc->history;
     if(history) history->startAction(page->getPageNum());
     page->contentNode->addChild(box, page->contentNode->firstChild());
@@ -2159,7 +2206,8 @@ void ScribbleArea::openCasCellEditor(Page* page, SvgRect* box, int index, const 
       [this, page, box, index](const std::string& expr, const CasResult&) {
         updateCasCell(page, box, index, expr);
       },
-      initial));
+      initial,
+      [this, page, box, index]() { deleteCasCell(page, box, index); }));
 }
 
 void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& expression)
@@ -2177,12 +2225,28 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
     return;
 
   std::vector<SvgText*> cells = casNodes(page, box, "cas-cell");
+  std::string sectionId = casSectionId(box, true);
 
-  Rect rect = box->getRect();
   real originX = 0, originY = 0;
   casCellOrigin(box, originX, originY);
   Dim lineHeight = 44;
   Point at(originX, originY + Dim(cells.size()) * lineHeight);
+
+  // grow the region to fit the new cell, so cells never spill out of the box
+  Rect oldRect = box->getRect();
+  Rect newRect = oldRect;
+  real neededRight = at.x + 24 + 9 * real(expression.size());
+  real neededBottom = at.y + 22 + 24;
+  if(neededRight > newRect.right)
+    newRect.right = neededRight;
+  if(neededBottom > newRect.bottom)
+    newRect.bottom = neededBottom;
+  bool grow = newRect != oldRect;
+  if(grow) {
+    box->setRect(newRect);
+    dirtyScreen(oldRect);
+    dirtyScreen(newRect);
+  }
 
   SvgText* expressionNode = new SvgText();
   expressionNode->addText(expression.c_str());
@@ -2192,6 +2256,7 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
   expressionNode->setAttribute("font-size", "18");
   expressionNode->setAttribute("font-family", "Roboto");
   expressionNode->setAttribute("fill", "#222222");
+  expressionNode->setAttribute("data-cas-section", sectionId.c_str());
 
   SvgText* resultNode = new SvgText();
   resultNode->addClass("cas-result");
@@ -2200,9 +2265,14 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
   resultNode->setAttribute("font-size", "16");
   resultNode->setAttribute("font-family", "Roboto");
   resultNode->setAttribute("fill", "#555555");
+  resultNode->setAttribute("data-cas-section", sectionId.c_str());
 
   UndoHistory* history = scribbleDoc ? scribbleDoc->history : NULL;
-  if(history) history->startAction(page->getPageNum());
+  if(history) {
+    history->startAction(page->getPageNum());
+    if(grow)
+      history->addItem(new SvgRectChangedItem(page, box, oldRect, newRect));
+  }
   page->contentNode->addChild(expressionNode);
   page->contentNode->addChild(resultNode);
   if(history) {
@@ -2312,6 +2382,60 @@ bool ScribbleArea::handleCasCellTap(Element* stroke)
   return false;
 }
 
+SvgRect* ScribbleArea::casResizeHit(Point pos)
+{
+  if(!currPage || !currPage->contentNode)
+    return NULL;
+  SvgRect* best = NULL;
+  for(SvgNode* node : currPage->contentNode->children()) {
+    if(!node->hasClass("cas-section-box") || node->type() != SvgNode::RECT)
+      continue;
+    SvgRect* box = static_cast<SvgRect*>(node);
+    Rect rect = box->getRect();
+    if(pos.x < rect.right - 28 || pos.x > rect.right + 10)
+      continue;
+    if(pos.y < rect.bottom - 28 || pos.y > rect.bottom + 10)
+      continue;
+    // prefer the smallest box so a nested section resizes before its container
+    if(!best || rect.width() * rect.height() <
+                best->getRect().width() * best->getRect().height())
+      best = box;
+  }
+  return best;
+}
+
+void ScribbleArea::casResizeUpdate(Point pos)
+{
+  if(!casResizeBox)
+    return;
+  Rect oldRect = casResizeBox->getRect();
+  real right = std::max(pos.x, oldRect.left + 80);
+  real bottom = std::max(pos.y, oldRect.top + 60);
+  Rect newRect = Rect::ltrb(oldRect.left, oldRect.top, right, bottom);
+  if(newRect == oldRect)
+    return;
+  casResizeBox->setRect(newRect);
+  dirtyScreen(oldRect);
+  dirtyScreen(newRect);
+}
+
+void ScribbleArea::casResizeFinish()
+{
+  if(!casResizeBox)
+    return;
+  SvgRect* box = casResizeBox;
+  Rect newRect = box->getRect();
+  casResizeBox = NULL;
+  if(newRect == casResizeStartRect)
+    return;
+  UndoHistory* history = scribbleDoc ? scribbleDoc->history : NULL;
+  if(history) {
+    history->startAction(currPage->getPageNum());
+    history->addItem(new SvgRectChangedItem(currPage, box, casResizeStartRect, newRect));
+    history->endAction();
+  }
+}
+
 void ScribbleArea::toggleCasApprox(Page* page, SvgRect* box)
 {
   if(!page || !box)
@@ -2347,18 +2471,10 @@ void ScribbleArea::clearCasCells(Page* page, SvgRect* box)
     return;
   Rect rect = box->getRect();
   std::vector<SvgNode*> remove;
-  for(SvgNode* node : page->contentNode->children()) {
-    if(!node->hasClass("cas-cell") && !node->hasClass("cas-result"))
-      continue;
-    if(node->type() != SvgNode::TEXT)
-      continue;
-    SvgText* text = static_cast<SvgText*>(node);
-    if(text->m_x.empty() || text->m_y.empty())
-      continue;
-    if(!rect.contains(Point(text->m_x.front(), text->m_y.front())))
-      continue;
-    remove.push_back(node);
-  }
+  for(SvgText* text : casNodes(page, box, "cas-cell"))
+    remove.push_back(text);
+  for(SvgText* text : casNodes(page, box, "cas-result"))
+    remove.push_back(text);
   UndoHistory* history = scribbleDoc ? scribbleDoc->history : NULL;
   if(history) history->startAction(page->getPageNum());
   for(SvgNode* node : remove) {
@@ -2375,8 +2491,81 @@ void ScribbleArea::clearCasCells(Page* page, SvgRect* box)
   dirtyScreen(rect);
 }
 
+void ScribbleArea::deleteCasCell(Page* page, SvgRect* box, int index)
+{
+  if(!page || !box || !page->contentNode)
+    return;
+  std::vector<SvgText*> cells = casNodes(page, box, "cas-cell");
+  if(index < 0 || index >= int(cells.size()))
+    return;
+  std::vector<SvgText*> results = casNodes(page, box, "cas-result");
+
+  std::vector<SvgNode*> remove;
+  remove.push_back(cells[index]);
+  if(index < int(results.size()))
+    remove.push_back(results[index]);
+
+  UndoHistory* history = scribbleDoc ? scribbleDoc->history : NULL;
+  if(history) history->startAction(page->getPageNum());
+  for(SvgNode* node : remove) {
+    page->contentNode->removeChild(node);
+    if(history) {
+      SvgNodeRemovedItem* item = new SvgNodeRemovedItem(page, node);
+      item->setOnChanged([this, page, box]() { evaluateCasCells(page, box); });
+      history->addItem(item);
+    }
+    else
+      node->deleteFromExt();
+  }
+  if(history) history->endAction();
+
+  Rect rect = box->getRect();
+  for(SvgNode* node : remove) {
+    Rect nodeRect = node->bounds();
+    rect = Rect::ltrb(std::min(rect.left, nodeRect.left), std::min(rect.top, nodeRect.top),
+                      std::max(rect.right, nodeRect.right), std::max(rect.bottom, nodeRect.bottom));
+  }
+  evaluateCasCells(page, box);
+  dirtyScreen(rect);
+}
+
+void ScribbleArea::deleteCasSection(Page* page, SvgRect* box)
+{
+  if(!page || !box || !page->contentNode)
+    return;
+  Rect rect = box->getRect();
+  std::vector<SvgNode*> remove;
+  for(SvgText* text : casNodes(page, box, "cas-cell"))
+    remove.push_back(text);
+  for(SvgText* text : casNodes(page, box, "cas-result"))
+    remove.push_back(text);
+  remove.push_back(box);
+
+  UndoHistory* history = scribbleDoc ? scribbleDoc->history : NULL;
+  if(history) history->startAction(page->getPageNum());
+  for(SvgNode* node : remove) {
+    if(node != box) {
+      Rect nodeRect = node->bounds();
+      rect = Rect::ltrb(std::min(rect.left, nodeRect.left), std::min(rect.top, nodeRect.top),
+                        std::max(rect.right, nodeRect.right), std::max(rect.bottom, nodeRect.bottom));
+    }
+    page->contentNode->removeChild(node);
+    if(history)
+      history->addItem(new SvgNodeRemovedItem(page, node));
+    else
+      node->deleteFromExt();
+  }
+  if(history) history->endAction();
+  dirtyScreen(rect);
+}
+
 void ScribbleArea::doReleaseEvent(const InputEvent& event)
 {
+  if(casResizeBox) {
+    casResizeFinish();
+    return;
+  }
+
   // MODE_PAGESEL is unique in that it involves also clicking on pages
   if(event.modemod & MODEMOD_DBLCLICK && dimToPageNum(screenToDim(prevRawPos)) == numPages() && currMode != MODE_PAGESEL) {
     doCancelAction();
@@ -2739,6 +2928,13 @@ void ScribbleArea::doReleaseEvent(const InputEvent& event)
 // But we still need cancel for pan and select
 void ScribbleArea::doCancelAction(bool refresh)
 {
+  if(casResizeBox) {
+    Rect rect = casResizeBox->getRect();
+    casResizeBox->setRect(casResizeStartRect);
+    casResizeBox = NULL;
+    dirtyScreen(rect);
+    dirtyScreen(casResizeStartRect);
+  }
   // Should we also call BookmarkView's doCancelAction() in case it's scrolling?
   ScribbleView::doCancelAction();
   switch(currMode) {

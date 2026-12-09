@@ -216,13 +216,43 @@ Verified: the CAS-shape corpus still passes; `scribblearea.cpp` and `casshape.cp
 compile; `nix build .#write-linux` produced
 `/nix/store/7xd1pzlvb6c7wrrwdd3igh5wc8pjip4x-write-3.1.0` and starts headless.
 
+## Stage 6: stable section id, deletion, and resize
+
+- Sections get a `data-cas-id` (`UndoHistory::newUuid`) and each cell/result gets
+  `data-cas-section=<id>`. Lookup matches by id first, so overlapping or nested
+  sections stay distinct and cells that drift outside the box are still found.
+  Untagged legacy nodes are adopted into a section only when they lie inside its
+  box, then stamped. Id creation for legacy documents happens on first access and
+  is persisted on save (metadata only, not an undoable edit).
+- Clear now removes exactly the section's tagged cells/results.
+- Delete cell: the cell editor dialog has a "Delete cell" button; it removes the
+  cell and its paired result in one undo action and re-evaluates.
+- Delete section: a section-menu action removes the box plus its cells/results in
+  one undo action and keeps the original drawn shape.
+- Resize: pressing near the bottom-right corner of a section box starts a drag
+  (no stroke is drawn); dragging sets the box's right/bottom edges (minimum
+  80x60), and release records a `SvgRectChangedItem` so the resize is undoable.
+  Cancel restores the pre-drag rect. Pressing the top-left loop still opens the
+  section menu.
+- Auto-grow: inserting a cell grows the box's right/bottom to fit the new cell,
+  recorded in the same undo action as the insert. So cells do not appear to spill
+  out of the box; manual drag remains available to change the region afterwards.
+- `syncundo` gained `SVG_RECT_CHANGED_ITEM`; like the other SVG-node items it does
+  not serialize into shared-whiteboard sync.
+
+Verified: `syncundo.cpp`, `mathdialog.cpp`, `scribbleapp.cpp`, `scribblearea.cpp`
+compile with the packaged toolchain; `nix build .#write-linux` produced
+`/nix/store/g3rn50fk9vmk8q7saf0i9g721ba5c158-write-3.1.0` and it starts headless.
+On-display delete/resize/undo awaits the owner.
+
 ## Not yet verified
 
-- No gesture recognizer or corpus exists.
-- No section geometry, box rendering, corner menu/resize, or persistence exists.
-- No typed cells, sequential evaluation, derived-result display, or recompute on
-  load exists.
-- No export rendering or preservation round-trip test exists.
+- On-display verification of the latest stages: cell origin from a weirdly drawn
+  shape, Delete cell / Delete section and their undo, the bottom-right resize drag
+  and its undo, and overlapping-section isolation with stable ids.
+- Save/reopen round-trip of `data-cas-id`, `data-cas-section`, and the resized box
+  geometry, plus preservation of unrelated ink/metadata.
+- Export rendering of the shape, box, expressions, and derived results.
 - No owner review of the input/rendering/serialization changes has occurred.
 
 ## Known constraints

@@ -137,6 +137,26 @@ void SvgTextChangedItem::redo()
     onChanged();
 }
 
+SvgRectChangedItem::SvgRectChangedItem(Page* page_, SvgRect* rect_,
+                                       const Rect& old_, const Rect& new_)
+  : SvgNodeUndoItem(page_, rect_), rect(rect_), oldRect(old_), newRect(new_) {}
+
+void SvgRectChangedItem::undo()
+{
+  if(rect)
+    rect->setRect(oldRect);
+  if(onChanged)
+    onChanged();
+}
+
+void SvgRectChangedItem::redo()
+{
+  if(rect)
+    rect->setRect(newRect);
+  if(onChanged)
+    onChanged();
+}
+
 // StrokeChangedItem - record change of stroke properties (color, width)
 void StrokeChangedItem::swapProps()
 {
