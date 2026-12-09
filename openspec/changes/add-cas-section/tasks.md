@@ -20,7 +20,7 @@
 
 - [ ] 4.1 Add typed cells, one per line, with tap-to-edit and Enter-to-create-next; verify cells can be added, edited, reordered/deleted, and that the expressions persist across save/reopen.
 - [ ] 4.2 Keep typed expressions authoritative and store them SVG-compatibly while preserving unknown content; verify round-trip fidelity with a corpus that includes unrelated ink and metadata.
-- [ ] 4.3 Tap a cell to reopen the CAS-cell dialog prefilled; inserting updates that cell and re-evaluates it and all later cells in order.
+- [x] 4.3 Tap a cell to reopen the CAS-cell dialog prefilled; inserting updates that cell and re-evaluates it and all later cells in order.
 - [ ] 4.4 Offer Clear cells (and delete cell) from the section menu; verify removed cells leave no orphan results and unrelated content is preserved.
 
 ## 5. Sequential evaluation and derived results

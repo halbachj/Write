@@ -138,6 +138,12 @@ bool casApprox(SvgRect* box) {
 }
 
 void casCellOrigin(SvgRect* box, real& originX, real& originY) {
+  if(const SvgAttr* lineXAttr = box->getAttr("data-cas-line-x")) {
+    originX = lineXAttr->floatVal() + 6;
+    if(const SvgAttr* lineYAttr = box->getAttr("data-cas-line-y"))
+      originY = lineYAttr->floatVal() + 22;
+    return;
+  }
   Rect rect = box->getRect();
   originX = rect.left + 14;
   originY = rect.top + 14;
@@ -2075,6 +2081,8 @@ void ScribbleArea::detectCasShape(Element* stroke)
     box->addClass("cas-section-box");
     box->setAttr<float>("data-cas-corner-x", float(result.cornerX));
     box->setAttr<float>("data-cas-corner-y", float(result.cornerY));
+    box->setAttr<float>("data-cas-line-x", float(result.lineX));
+    box->setAttr<float>("data-cas-line-y", float(result.lineY));
     UndoHistory* history = doc->history;
     if(history) history->startAction(page->getPageNum());
     page->contentNode->addChild(box, page->contentNode->firstChild());

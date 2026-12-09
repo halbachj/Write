@@ -204,15 +204,17 @@ On-display undo/redo (box, add cell, edit cell, clear) awaits the owner.
 
 `evaluateCasCells` now re-stacks every cell/result from the section origin in
 vertical order on each evaluation (expression at `origin + i*44`, result at `+22`).
-The origin is the drawn junction plus an inset (`+8, +16`), falling back to the AABB
-inset for sections without junction attributes. This prevents Clear/undo/redo from
-leaving cells at stale positions and repositions legacy cells that are still inside
-the box. A cell that has drifted outside the box is still filtered by the AABB and is
-not auto-adopted.
+The origin is derived from the **drawn lines**: the recognizer returns the vertical
+arm's x and horizontal arm's y near the junction (`data-cas-line-x/y`), and cells
+start at `lineX + 6`, `lineY + 22` (right of the left line, below the top line).
+Sections without line attributes fall back to the junction/AABB inset. This prevents
+Clear/undo/redo from leaving cells at stale positions and aligns cells to irregular
+shapes rather than the loop centre. A cell that has drifted outside the box is still
+filtered by the AABB and is not auto-adopted.
 
-Verified: `scribblearea.cpp` compiles; `nix build .#write-linux` produced
-`/nix/store/5afn414dr5jpp70rbr0xb5hlracklca2-write-3.1.0` and starts headless. The
-weird-shape alignment may need an inset tweak once the owner reports a direction.
+Verified: the CAS-shape corpus still passes; `scribblearea.cpp` and `casshape.cpp`
+compile; `nix build .#write-linux` produced
+`/nix/store/7xd1pzlvb6c7wrrwdd3igh5wc8pjip4x-write-3.1.0` and starts headless.
 
 ## Not yet verified
 

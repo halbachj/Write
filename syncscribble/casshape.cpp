@@ -143,6 +143,24 @@ CasShapeResult recognizeCasShape(const std::vector<CasPoint>& rawStroke) {
   if (corner.x - left > 0.35 * width || corner.y - top > 0.35 * height)
     return result;
 
+  // Line positions near the junction, derived from the arm points so cells can
+  // align to the drawn strokes rather than the loop centre.
+  auto averageCoord = [&](std::size_t from, std::size_t to, bool useX) {
+    double sum = 0;
+    std::size_t used = 0;
+    for (std::size_t k = from; k <= to && k < count; ++k) {
+      sum += useX ? stroke[k].x : stroke[k].y;
+      ++used;
+    }
+    return used ? sum / double(used) : 0.0;
+  };
+  const std::size_t tailFrom = loopStart > 20 ? loopStart - 20 : 0;
+  const std::size_t headTo = std::min(count - 1, loopEnd + 20);
+  const double lineVerticalX = aIsHorizontal ? averageCoord(loopEnd, headTo, true)
+                                            : averageCoord(tailFrom, loopStart, true);
+  const double lineHorizontalY = aIsHorizontal ? averageCoord(tailFrom, loopStart, false)
+                                              : averageCoord(loopEnd, headTo, false);
+
   result.matched = true;
   result.left = left;
   result.top = top;
@@ -150,5 +168,7 @@ CasShapeResult recognizeCasShape(const std::vector<CasPoint>& rawStroke) {
   result.bottom = bottom;
   result.cornerX = corner.x;
   result.cornerY = corner.y;
+  result.lineX = lineVerticalX;
+  result.lineY = lineHorizontalY;
   return result;
 }
