@@ -1,16 +1,141 @@
 #include "scribblearea.h"
 
 #include "casshape.h"
+#include "casengine.h"
 #include "usvg/svgpainter.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
+#include <set>
 #include "scribbledoc.h"
 #include "scribbleapp.h"
 #include "scribblewidget.h"
 #include "strokebuilder.h"
 #include "bookmarkview.h"
 
+
+namespace {
+
+const std::set<std::string>& knownCasFunctions() {
+  static const std::set<std::string> names = {
+    "solve", "csolve", "fsolve", "factor", "expand", "simplify", "diff", "integrate",
+    "evalf", "subst", "limit", "sum", "product", "det", "inv", "transpose", "rank",
+    "lhs", "rhs", "sin", "cos", "tan", "asin", "acos", "atan", "exp", "ln", "log",
+    "sqrt", "abs", "min", "max", "floor", "ceil", "round", "gcd", "lcm", "mod",
+    "quotient", "rem", "seq", "matrix", "vector", "ifactor", "degree", "coeff",
+    "roots", "purge", "restart", "eval", "assume", "approx"};
+  return names;
+}
+
+std::vector<std::string> callsIn(const std::string& text) {
+  std::vector<std::string> names;
+  for(std::size_t i = 0; i < text.size();) {
+    unsigned char c = static_cast<unsigned char>(text[i]);
+    if(std::isalpha(c) || c == '_') {
+      std::size_t begin = i;
+      while(i < text.size() && (std::isalnum(static_cast<unsigned char>(text[i])) || text[i] == '_'))
+        ++i;
+      std::size_t end = i;
+      std::size_t next = i;
+      while(next < text.size() && std::isspace(static_cast<unsigned char>(text[next])))
+        ++next;
+      if(next < text.size() && text[next] == '(')
+        names.push_back(text.substr(begin, end - begin));
+    }
+    else
+      ++i;
+  }
+  return names;
+}
+
+bool resultHasCall(const std::string& result, const std::string& name) {
+  std::string lowerResult = result;
+  std::string lowerName = name;
+  for(char& c : lowerResult)
+    c = char(std::tolower(static_cast<unsigned char>(c)));
+  for(char& c : lowerName)
+    c = char(std::tolower(static_cast<unsigned char>(c)));
+  return lowerResult.find(lowerName + "(") != std::string::npos;
+}
+
+std::set<std::string> definedFunctions(const std::vector<std::string>& expressions) {
+  std::set<std::string> defined;
+  for(const std::string& expression : expressions) {
+    std::size_t i = 0;
+    while(i < expression.size() && std::isspace(static_cast<unsigned char>(expression[i])))
+      ++i;
+    std::size_t begin = i;
+    if(i < expression.size() &&
+       (std::isalpha(static_cast<unsigned char>(expression[i])) || expression[i] == '_')) {
+      while(i < expression.size() &&
+            (std::isalnum(static_cast<unsigned char>(expression[i])) || expression[i] == '_'))
+        ++i;
+      std::string name = expression.substr(begin, i - begin);
+      std::size_t next = i;
+      while(next < expression.size() && std::isspace(static_cast<unsigned char>(expression[next])))
+        ++next;
+      if(next < expression.size() && expression[next] == '(' &&
+         expression.find(":=", next) != std::string::npos)
+        defined.insert(name);
+    }
+  }
+  return defined;
+}
+
+std::string unknownCommand(const std::string& expression,
+                           const std::string& result,
+                           const std::set<std::string>& defined) {
+  for(const std::string& name : callsIn(expression)) {
+    if(knownCasFunctions().count(name) || defined.count(name))
+      continue;
+    if(resultHasCall(result, name))
+      return name;
+  }
+  return std::string();
+}
+
+std::vector<SvgText*> casNodes(Page* page, SvgRect* box, const char* cls) {
+  std::vector<SvgText*> nodes;
+  if(!page || !page->contentNode || !box)
+    return nodes;
+  Rect rect = box->getRect();
+  for(SvgNode* node : page->contentNode->children()) {
+    if(!node->hasClass(cls) || node->type() != SvgNode::TEXT)
+      continue;
+    SvgText* text = static_cast<SvgText*>(node);
+    if(text->m_x.empty() || text->m_y.empty())
+      continue;
+    if(rect.contains(Point(text->m_x.front(), text->m_y.front())))
+      nodes.push_back(text);
+  }
+  std::sort(nodes.begin(), nodes.end(), [](SvgText* a, SvgText* b) {
+    return a->m_y.front() < b->m_y.front();
+  });
+  return nodes;
+}
+
+std::string casDisplay(const CasEngine& engine,
+                       const CasResult& result,
+                       const std::string& unknown,
+                       bool approx) {
+  if(!result.ok)
+    return "error: " + (result.error.empty() ? std::string("could not evaluate") : result.error);
+  if(!unknown.empty())
+    return "unknown command: " + unknown;
+  if(approx) {
+    CasResult approxResult = engine.runCommand("evalf(" + result.value + ")");
+    return "\u2248 " + (approxResult.ok ? approxResult.value : result.value);
+  }
+  return result.value;
+}
+
+bool casApprox(SvgRect* box) {
+  const SvgAttr* attr = box ? box->getAttr("data-cas-approx") : NULL;
+  return attr && attr->intVal() != 0;
+}
+
+} // namespace
 
 const Dim ScribbleArea::ERASESTROKE_RADIUS = 7;
 const Dim ScribbleArea::ERASEFREE_RADIUS = 7;
@@ -1990,7 +2115,7 @@ bool ScribbleArea::handleCasContextMenu(Point localPos)
   return false;
 }
 
-void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& expression, const std::string& value)
+void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& expression)
 {
   if(!page || !box || !page->contentNode || !scribbleDoc || !scribbleDoc->document)
     return;
@@ -1999,15 +2124,26 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
     return;
 
   bool boxFound = false;
-  int cellCount = 0;
-  for(SvgNode* node : page->contentNode->children()) {
-    if(node == box)
-      boxFound = true;
-    if(node->hasClass("cas-cell"))
-      ++cellCount;
-  }
+  for(SvgNode* node : page->contentNode->children())
+    if(node == box) { boxFound = true; break; }
   if(!boxFound)
     return;
+
+  std::vector<SvgText*> cells = casNodes(page, box, "cas-cell");
+  std::vector<std::string> expressions;
+  expressions.reserve(cells.size());
+  for(SvgText* cell : cells)
+    expressions.push_back(cell->text());
+  std::set<std::string> defined = definedFunctions(expressions);
+
+  bool approx = casApprox(box);
+  CasEngine engine;
+  engine.reset();
+  for(const std::string& previous : expressions)
+    engine.runCommand(previous);
+  CasResult result = engine.runCommand(expression);
+  std::string unknown = result.ok ? unknownCommand(expression, result.value, defined) : std::string();
+  std::string display = casDisplay(engine, result, unknown, approx);
 
   Rect rect = box->getRect();
   real cornerX = rect.left + 14;
@@ -2018,7 +2154,7 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
     cornerY = cornerYAttr->floatVal();
 
   Dim lineHeight = 44;
-  Point at(cornerX + 8, cornerY + 16 + Dim(cellCount) * lineHeight);
+  Point at(cornerX + 8, cornerY + 16 + Dim(cells.size()) * lineHeight);
 
   SvgText* expressionNode = new SvgText();
   expressionNode->addText(expression.c_str());
@@ -2031,7 +2167,7 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
   page->contentNode->addChild(expressionNode);
 
   SvgText* resultNode = new SvgText();
-  resultNode->addText(value.c_str());
+  resultNode->addText(display.c_str());
   resultNode->addClass("cas-result");
   resultNode->m_x.push_back(at.x);
   resultNode->m_y.push_back(at.y + 22);
@@ -2040,7 +2176,35 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
   resultNode->setAttribute("fill", "#555555");
   page->contentNode->addChild(resultNode);
 
-  dirtyScreen(Rect::ltrb(rect.left, rect.top, rect.right, rect.bottom + Dim(cellCount + 2) * lineHeight));
+  dirtyScreen(Rect::ltrb(rect.left, rect.top, rect.right,
+                         rect.bottom + Dim(cells.size() + 2) * lineHeight));
+}
+
+void ScribbleArea::toggleCasApprox(Page* page, SvgRect* box)
+{
+  if(!page || !box || !page->contentNode)
+    return;
+  bool approx = !casApprox(box);
+  box->setAttr<int>("data-cas-approx", approx ? 1 : 0);
+
+  std::vector<SvgText*> cells = casNodes(page, box, "cas-cell");
+  std::vector<SvgText*> results = casNodes(page, box, "cas-result");
+  std::vector<std::string> expressions;
+  expressions.reserve(cells.size());
+  for(SvgText* cell : cells)
+    expressions.push_back(cell->text());
+  std::set<std::string> defined = definedFunctions(expressions);
+
+  CasEngine engine;
+  engine.reset();
+  for(std::size_t i = 0; i < expressions.size(); ++i) {
+    CasResult result = engine.runCommand(expressions[i]);
+    std::string unknown = result.ok ? unknownCommand(expressions[i], result.value, defined) : std::string();
+    std::string display = casDisplay(engine, result, unknown, approx);
+    if(i < results.size())
+      results[i]->setText(display.c_str());
+  }
+  dirtyScreen(box->getRect());
 }
 
 void ScribbleArea::doReleaseEvent(const InputEvent& event)

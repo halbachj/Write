@@ -36,6 +36,9 @@ public:
   // Evaluates a raw Giac command/expression (used by CAS section cells).
   CasResult runCommand(const std::string& expression, int timeoutMs = 2000) const;
 
+  // Clears the engine's variables/functions (for per-section scoping).
+  void reset() const;
+
 private:
   CasResult runBounded(const std::string& command,
                        const std::string& expression,

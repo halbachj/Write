@@ -81,6 +81,37 @@ CAS cells evaluate a raw Giac command (for example `a=2` or `Factor(x^2-1)`), so
 the adapter gains a raw-expression entry (`runCommand`) alongside the fixed
 operation set. Cells share Giac's environment and are evaluated in order.
 
+### Cell semantics
+
+- Lowercase Giac function names only; GeoGebra-style capitalized names
+  (`Solve`, `Factor`, `Derivative`, ...) are an error, not silently echoed.
+- `solve(...)` is normalized to `csolve(...)`, which returns real and complex
+  solutions (so `x^2=4` gives `-2, 2` and `x^2+1=0` gives `±i`).
+- Definitions use `:=` and `=` with a single identifier (`a=2` defines `a`),
+  matching GeoGebra for now; function definitions `f(x):=...` work.
+- Variables/functions are scoped per section: before evaluating a cell the engine
+  is reset (`restart`) and the section's earlier cells are replayed in order, so
+  two sections do not share `a`/`b`.
+- Unknown commands are detected (curated known-function set plus unevaluated-call
+  check) and shown as `unknown command: <name>`, never as a result.
+- Results are exact by default. The section menu toggles approximation; approximate
+  results are computed with `evalf` and prefixed with `≈`.
+
+Equation numbering (①, ②) and set solving are a later change.
+
+### Editing, deletion, recomputation, undo
+
+- Tapping a cell (a small tap in its vertical band, distinct from drawing) opens the
+  CAS-cell dialog prefilled; inserting updates that cell and re-evaluates it and all
+  later cells in order.
+- The section menu offers Recompute and Clear cells.
+- On document load, sections are found and all cells are re-evaluated in order; the
+  stored expression is authoritative and results are refreshed.
+- Section/cell node add, edit, and delete go through undo items so they can be
+  reverted; this undo integration needs owner review.
+- Each section carries a stable id and each cell is tagged with it, so multiple or
+  overlapping sections stay distinct.
+
 ### Sequential evaluation and shared environment
 
 Evaluate cells top to bottom. Extend the CAS adapter with a raw-expression entry

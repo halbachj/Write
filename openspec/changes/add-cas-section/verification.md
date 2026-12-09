@@ -116,6 +116,24 @@ On-display behavior (tap the corner → menu → Add cell → cell/result appear
 variables shared across cells) awaits the owner. Font rendering, cell spacing,
 editing existing cells, undo, and recompute-on-load are not yet implemented.
 
+## Stage 5.1: cell semantics
+
+- `solve(...)` is normalized to `csolve(...)`; verified `csolve(x^2=4,x)` →
+  `list[-2,2]` and `csolve(x^2+1=0,x)` → `list[i,-i]` (real roots included).
+- Each section evaluates in its own scope: `CasEngine::reset()` (`restart`), then
+  the section's earlier cells are replayed in order before the new/edited cell.
+  Verified `restart` clears variables.
+- Unknown commands are detected against a curated known-function set plus a
+  case-insensitive unevaluated-call check and render `unknown command: <name>`
+  (for example capital `Solve`), never as a result.
+- The section menu has an Approximate toggle; approximate results are computed
+  with `evalf` and prefixed `≈`; exact is the default.
+
+Verified: units compile; `nix build .#write-linux` produced
+`/nix/store/1hdifsp48cdad88srrzf7vz6yjy65v66-write-3.1.0`; starts headless.
+On-display (scope across two sections, capital-name errors, `≈` toggle) awaits the
+owner.
+
 ## Not yet verified
 
 - No gesture recognizer or corpus exists.

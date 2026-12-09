@@ -20,12 +20,16 @@
 
 - [ ] 4.1 Add typed cells, one per line, with tap-to-edit and Enter-to-create-next; verify cells can be added, edited, reordered/deleted, and that the expressions persist across save/reopen.
 - [ ] 4.2 Keep typed expressions authoritative and store them SVG-compatibly while preserving unknown content; verify round-trip fidelity with a corpus that includes unrelated ink and metadata.
+- [ ] 4.3 Tap a cell to reopen the CAS-cell dialog prefilled; inserting updates that cell and re-evaluates it and all later cells in order.
+- [ ] 4.4 Offer Clear cells (and delete cell) from the section menu; verify removed cells leave no orphan results and unrelated content is preserved.
 
 ## 5. Sequential evaluation and derived results
 
 - [ ] 5.1 Add a raw-expression entry to the CAS adapter and evaluate cells top to bottom with a shared environment; verify `a=2` then `a^2` yields `4`, and that editing the first cell re-evaluates the second.
 - [ ] 5.2 Show each result below its cell in a reserved area (progress placeholder while computing) and treat results as derived; verify long computations reserve space, failures keep the expression and show an explicit error, and results are not authoritative.
 - [ ] 5.3 Recompute cells on load and overwrite any rendered cache; verify reopening recomputes results, and that a failed recompute preserves the expression and reports the error.
+- [ ] 5.4 Add a section-menu Recompute action and a stable section id on the box and cells so multiple/overlapping sections remain distinct.
+- [ ] 5.5 Make section and cell creation/edit/deletion undoable via the document undo path (owner review of the undo integration).
 
 ## 6. Export and preservation
 

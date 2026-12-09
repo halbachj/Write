@@ -30,6 +30,22 @@ struct Job {
 std::mutex gGiacMutex;
 #endif
 
+// cells use csolve (real + complex) for solving; map lowercase solve(...) to it
+std::string normalizeCellCommand(const std::string& input) {
+  std::string output;
+  output.reserve(input.size() + 1);
+  for (std::size_t i = 0; i < input.size();) {
+    if (input.compare(i, 6, "solve(") == 0 &&
+        (i == 0 || !(std::isalnum(static_cast<unsigned char>(input[i - 1])) || input[i - 1] == '_'))) {
+      output += "csolve(";
+      i += 6;
+    } else {
+      output += input[i++];
+    }
+  }
+  return output;
+}
+
 CasResult fail(const std::string& expression, const char* error) {
   CasResult result;
   result.ok = false;
@@ -187,7 +203,14 @@ CasResult CasEngine::runCommand(const std::string& expression, int timeoutMs) co
     return fail(trimmed, "parse");
   if (trimmed.size() > kMaxExpressionLength)
     return fail(trimmed, "too-large");
-  return runBounded(trimmed, trimmed, timeoutMs);
+  return runBounded(normalizeCellCommand(trimmed), trimmed, timeoutMs);
+}
+
+void CasEngine::reset() const {
+#if defined(__linux__) && !defined(__ANDROID__)
+  std::lock_guard<std::mutex> lock(gGiacMutex);
+  caseval("restart");
+#endif
 }
 
 CasResult CasEngine::runBounded(const std::string& command,

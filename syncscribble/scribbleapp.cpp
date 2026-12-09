@@ -2802,9 +2802,17 @@ void ScribbleApp::showCasSectionMenu(ScribbleArea* owner, Page* page, SvgRect* b
       dismissCasSectionMenu();
       if(!area || !target || !targetBox)
         return;
-      asyncDialog(new CasCellDialog([area, target, targetBox](const std::string& expression, const CasResult& result) {
-        area->insertCasCell(target, targetBox, expression, result.value);
+      asyncDialog(new CasCellDialog([area, target, targetBox](const std::string& expression, const CasResult&) {
+        area->insertCasCell(target, targetBox, expression);
       }));
+    };
+    Button* approxBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_settings.svg"), _("Approximate"), true);
+    approxBtn->onClicked = [this]() {
+      ScribbleArea* area = casSectionOwner;
+      Page* target = casSectionPage;
+      SvgRect* targetBox = casSectionBox;
+      if(area && target && targetBox)
+        area->toggleCasApprox(target, targetBox);
     };
     Button* closeBtn = createToolbutton(SvgGui::useFile("icons/ic_menu_cancel.svg"), _("Close"), true);
     closeBtn->onClicked = [this]() { dismissCasSectionMenu(); };
@@ -2812,6 +2820,7 @@ void ScribbleApp::showCasSectionMenu(ScribbleArea* owner, Page* page, SvgRect* b
     casSectionBar->addWidget(casSectionText);
     casSectionBar->addWidget(createStretch());
     casSectionBar->addWidget(addBtn);
+    casSectionBar->addWidget(approxBtn);
     casSectionBar->addWidget(closeBtn);
     win->selectFirst("#notify-toolbar-container")->addWidget(casSectionBar);
   }
