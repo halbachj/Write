@@ -127,7 +127,8 @@ editing existing cells, undo, and recompute-on-load are not yet implemented.
   case-insensitive unevaluated-call check and render `unknown command: <name>`
   (for example capital `Solve`), never as a result.
 - The section menu has an Approximate toggle; approximate results are computed
-  with `evalf` and prefixed `≈`; exact is the default.
+  with `evalf` and prefixed `~` (ASCII, so PDF export stays correct); exact is the
+  default. Menu actions dismiss the menu immediately.
 
 Verified: units compile; `nix build .#write-linux` produced
 `/nix/store/1hdifsp48cdad88srrzf7vz6yjy65v66-write-3.1.0`; starts headless.
@@ -169,6 +170,18 @@ Verified: units compile; `nix build .#write-linux` produced
 `/nix/store/z3qxyy53ssq5wi1w46aqvnx3k985h1yf-write-3.1.0` and starts headless.
 On-display (Recompute/Clear, reopen a document) awaits the owner. Undo and
 section-id tagging remain open.
+
+## Stage 4.5: menu dismissal and export-safe marker
+
+- Section-menu actions (Add cell, Recompute, Approximate, Clear) now dismiss the
+  menu immediately and run the action; Close still dismisses without acting.
+- Approximation is prefixed with ASCII `~` instead of `≈`, because the exported PDF
+  uses standard fonts that cannot encode `≈` (it was rendering as `â‰ˆ`). Exact
+  results are unchanged. A vector `≈` glyph remains a possible follow-up.
+
+Verified: units compile; `nix build .#write-linux` produced
+`/nix/store/j09bznsjldshwzrcpwsg3369hir2lvjw-write-3.1.0` and starts headless.
+On-display menu dismissal and PDF export await the owner.
 
 ## Not yet verified
 

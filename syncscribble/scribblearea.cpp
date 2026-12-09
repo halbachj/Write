@@ -126,7 +126,7 @@ std::string casDisplay(const CasEngine& engine,
     return "unknown command: " + unknown;
   if(approx) {
     CasResult approxResult = engine.runCommand("evalf(" + result.value + ")");
-    return "\u2248 " + (approxResult.ok ? approxResult.value : result.value);
+    return "~ " + (approxResult.ok ? approxResult.value : result.value);
   }
   return result.value;
 }

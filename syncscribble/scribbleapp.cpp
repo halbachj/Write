@@ -2811,6 +2811,7 @@ void ScribbleApp::showCasSectionMenu(ScribbleArea* owner, Page* page, SvgRect* b
       ScribbleArea* area = casSectionOwner;
       Page* target = casSectionPage;
       SvgRect* targetBox = casSectionBox;
+      dismissCasSectionMenu();
       if(area && target && targetBox)
         area->toggleCasApprox(target, targetBox);
     };
@@ -2819,6 +2820,7 @@ void ScribbleApp::showCasSectionMenu(ScribbleArea* owner, Page* page, SvgRect* b
       ScribbleArea* area = casSectionOwner;
       Page* target = casSectionPage;
       SvgRect* targetBox = casSectionBox;
+      dismissCasSectionMenu();
       if(area && target && targetBox)
         area->recomputeCasSection(target, targetBox);
     };
@@ -2827,6 +2829,7 @@ void ScribbleApp::showCasSectionMenu(ScribbleArea* owner, Page* page, SvgRect* b
       ScribbleArea* area = casSectionOwner;
       Page* target = casSectionPage;
       SvgRect* targetBox = casSectionBox;
+      dismissCasSectionMenu();
       if(area && target && targetBox)
         area->clearCasCells(target, targetBox);
     };

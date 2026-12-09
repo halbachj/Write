@@ -95,7 +95,9 @@ operation set. Cells share Giac's environment and are evaluated in order.
 - Unknown commands are detected (curated known-function set plus unevaluated-call
   check) and shown as `unknown command: <name>`, never as a result.
 - Results are exact by default. The section menu toggles approximation; approximate
-  results are computed with `evalf` and prefixed with `≈`.
+  results are computed with `evalf` and prefixed with `~` (ASCII, so exported PDFs
+  stay correctly encoded; standard PDF fonts cannot encode `≈`, so a vector glyph is
+  a possible follow-up). Menu actions dismiss the menu immediately.
 
 Equation numbering (①, ②) and set solving are a later change.
 
