@@ -134,6 +134,22 @@ Verified: units compile; `nix build .#write-linux` produced
 On-display (scope across two sections, capital-name errors, `≈` toggle) awaits the
 owner.
 
+## Stage 4.3: tap-to-edit cells
+
+- A small tap inside the box on a cell's vertical band (expression or its result)
+  opens the CAS-cell dialog prefilled with that cell's expression. Inserting rewrites
+  the cell text and re-evaluates every cell in order, refreshing all result nodes.
+- Insertion and approximation now share one evaluator (`evaluateCasCells`): reset,
+  replay cells top-to-bottom, apply exact/approx/error/unknown display.
+- The tap is consumed (no dot); cell taps are checked before the corner menu so the
+  first cell is not mistaken for the corner.
+
+On-display verification (tap a cell, edit it, see later cells update) awaits the
+owner. Deletion, recompute-on-load, and undo are still open.
+
+Verified: `scribblearea.cpp` compiles; `nix build .#write-linux` produced
+`/nix/store/lpxjnyxj3pw15zmhsy8hikwynf6ghrnq-write-3.1.0` and starts headless.
+
 ## Not yet verified
 
 - No gesture recognizer or corpus exists.

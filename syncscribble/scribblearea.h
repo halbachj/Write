@@ -55,6 +55,7 @@ public:
   void loadConfig(ScribbleConfig* _cfg) override;
   Page* getCurrPage() const { return currPage; }
   void insertCasCell(Page* page, SvgRect* box, const std::string& expression);
+  void updateCasCell(Page* page, SvgRect* box, int index, const std::string& expression);
   void toggleCasApprox(Page* page, SvgRect* box);
   bool handleCasContextMenu(Point pos) override;
   void createHyperRef(Element* b, const StrokeProperties* props = NULL) { setSelProperties(props, NULL, b); }
@@ -104,6 +105,8 @@ protected:
   void doReleaseEvent(const InputEvent& event) override;
   void detectCasShape(Element* stroke);
   bool handleCasCornerTap(Element* stroke);
+  bool handleCasCellTap(Element* stroke);
+  void evaluateCasCells(Page* page, SvgRect* box);
   bool doClickAction(Point pos) override;
   void doDblClickAction(Point pos) override;
   void doMotionEvent(const InputEvent& event, inputevent_t eventtype) override;

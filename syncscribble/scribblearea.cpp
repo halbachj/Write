@@ -2,6 +2,7 @@
 
 #include "casshape.h"
 #include "casengine.h"
+#include "mathdialog.h"
 #include "usvg/svgpainter.h"
 
 #include <algorithm>
@@ -2130,20 +2131,6 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
     return;
 
   std::vector<SvgText*> cells = casNodes(page, box, "cas-cell");
-  std::vector<std::string> expressions;
-  expressions.reserve(cells.size());
-  for(SvgText* cell : cells)
-    expressions.push_back(cell->text());
-  std::set<std::string> defined = definedFunctions(expressions);
-
-  bool approx = casApprox(box);
-  CasEngine engine;
-  engine.reset();
-  for(const std::string& previous : expressions)
-    engine.runCommand(previous);
-  CasResult result = engine.runCommand(expression);
-  std::string unknown = result.ok ? unknownCommand(expression, result.value, defined) : std::string();
-  std::string display = casDisplay(engine, result, unknown, approx);
 
   Rect rect = box->getRect();
   real cornerX = rect.left + 14;
@@ -2167,7 +2154,6 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
   page->contentNode->addChild(expressionNode);
 
   SvgText* resultNode = new SvgText();
-  resultNode->addText(display.c_str());
   resultNode->addClass("cas-result");
   resultNode->m_x.push_back(at.x);
   resultNode->m_y.push_back(at.y + 22);
@@ -2176,17 +2162,27 @@ void ScribbleArea::insertCasCell(Page* page, SvgRect* box, const std::string& ex
   resultNode->setAttribute("fill", "#555555");
   page->contentNode->addChild(resultNode);
 
-  dirtyScreen(Rect::ltrb(rect.left, rect.top, rect.right,
-                         rect.bottom + Dim(cells.size() + 2) * lineHeight));
+  evaluateCasCells(page, box);
 }
 
-void ScribbleArea::toggleCasApprox(Page* page, SvgRect* box)
+void ScribbleArea::updateCasCell(Page* page, SvgRect* box, int index, const std::string& expression)
+{
+  if(!page || !box || !page->contentNode || !scribbleDoc || !scribbleDoc->document)
+    return;
+  if(std::find(scribbleDoc->document->pages.begin(), scribbleDoc->document->pages.end(), page) ==
+     scribbleDoc->document->pages.end())
+    return;
+  std::vector<SvgText*> cells = casNodes(page, box, "cas-cell");
+  if(index < 0 || index >= int(cells.size()))
+    return;
+  cells[index]->setText(expression.c_str());
+  evaluateCasCells(page, box);
+}
+
+void ScribbleArea::evaluateCasCells(Page* page, SvgRect* box)
 {
   if(!page || !box || !page->contentNode)
     return;
-  bool approx = !casApprox(box);
-  box->setAttr<int>("data-cas-approx", approx ? 1 : 0);
-
   std::vector<SvgText*> cells = casNodes(page, box, "cas-cell");
   std::vector<SvgText*> results = casNodes(page, box, "cas-result");
   std::vector<std::string> expressions;
@@ -2194,6 +2190,7 @@ void ScribbleArea::toggleCasApprox(Page* page, SvgRect* box)
   for(SvgText* cell : cells)
     expressions.push_back(cell->text());
   std::set<std::string> defined = definedFunctions(expressions);
+  bool approx = casApprox(box);
 
   CasEngine engine;
   engine.reset();
@@ -2205,6 +2202,53 @@ void ScribbleArea::toggleCasApprox(Page* page, SvgRect* box)
       results[i]->setText(display.c_str());
   }
   dirtyScreen(box->getRect());
+}
+
+bool ScribbleArea::handleCasCellTap(Element* stroke)
+{
+  if(!stroke || !currPage || !currPage->contentNode)
+    return false;
+  Rect bounds = stroke->bbox();
+  if(bounds.width() > 12 || bounds.height() > 12)
+    return false;
+  Point tap = bounds.center();
+
+  for(SvgNode* node : currPage->contentNode->children()) {
+    if(!node->hasClass("cas-section-box") || node->type() != SvgNode::RECT)
+      continue;
+    SvgRect* box = static_cast<SvgRect*>(node);
+    if(!box->getRect().contains(tap))
+      continue;
+    std::vector<SvgText*> cells = casNodes(currPage, box, "cas-cell");
+    for(std::size_t i = 0; i < cells.size(); ++i) {
+      SvgText* cell = cells[i];
+      if(cell->m_x.empty() || cell->m_y.empty())
+        continue;
+      real cellX = cell->m_x.front();
+      real cellY = cell->m_y.front();
+      if(tap.x >= cellX - 6 && tap.y >= cellY - 20 && tap.y <= cellY + 30) {
+        Page* page = currPage;
+        int index = int(i);
+        std::string initial = cell->text();
+        ScribbleApp::asyncDialog(new CasCellDialog(
+            [this, page, box, index](const std::string& expr, const CasResult&) {
+              updateCasCell(page, box, index, expr);
+            },
+            initial));
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+void ScribbleArea::toggleCasApprox(Page* page, SvgRect* box)
+{
+  if(!page || !box)
+    return;
+  bool approx = !casApprox(box);
+  box->setAttr<int>("data-cas-approx", approx ? 1 : 0);
+  evaluateCasCells(page, box);
 }
 
 void ScribbleArea::doReleaseEvent(const InputEvent& event)
@@ -2291,8 +2335,8 @@ void ScribbleArea::doReleaseEvent(const InputEvent& event)
     if(cfg->Bool("growWithPen"))
       growPage(currStroke->bbox());  // grow page if needed
 
-    // a tap on a CAS section corner opens its menu instead of adding a dot
-    if(handleCasCornerTap(currStroke)) {
+    // a tap on a CAS cell edits it; a tap on the section corner opens its menu
+    if(handleCasCellTap(currStroke) || handleCasCornerTap(currStroke)) {
       currStroke->deleteNode();
       currStroke = NULL;
       break;
