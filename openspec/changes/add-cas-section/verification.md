@@ -268,16 +268,49 @@ sections, save/reopen).
 
 Verified: units compile; `nix build .#write-linux` produced
 `/nix/store/cyn7rfraf89xv09i9v504n1h2v96f049-write-3.1.0` and it starts headless.
-On-display move-drag and its undo await the owner.
+The owner confirmed the move drag, its undo, recompute-after-move, and save/reopen
+behaviour.
+
+## Stage 8: export and preservation
+
+Verified headlessly with a synthetic document (no private note content) through the
+packaged app's built-in export path:
+
+```sh
+Write cas-export-modern.html --out modern-export.pdf
+Write cas-export-modern.html --out modern-export.html
+Write cas-export-modern.html --out modern-export.svg
+```
+
+- PDF: `pdftotext modern-export.pdf -` returned `a=2+3` then `5`.
+  `qpdf --qdf --object-streams=disable modern-export.pdf out.pdf` showed the
+  section rectangle from 100,100 to 420,320 painted with `0.667 0.667 0.667 rg`
+  under `/GS3 gs` (the 0.18 alpha state), followed by the expression and result
+  text drawing commands.
+- HTML export wrote `modern-export_page001.svg`; that page contains the
+  `cas-section-box` rect (with `data-cas-id`, `data-cas-line-x/y`) and the
+  `a=2+3` / `5` text nodes.
+- Single-file SVG export contains the same rect and both text nodes, including the
+  custom `data-cas-*` attributes.
+- Preservation: an unrelated `<path class='unrelated-ink'>` with
+  `data-mystery='keepme'` plus the CAS section survived load and export; the path,
+  the unknown attribute, the CAS rect/id/junction attributes, and both text nodes
+  are all present in the output.
+- Fixture caveat: a document in the legacy `id='page_1'` format drops its first
+  rect as a page background during migration, so the fixture must use the modern
+  `class='write-content'` page element. That is existing migration behaviour, not
+  a CAS defect (CAS documents are written in the modern format).
 
 ## Not yet verified
 
-- On-display verification of the top-left move drag and its undo (and that a
-  recompute after moving keeps the cells at the moved location).
-- Save/reopen round-trip of `data-cas-id`, `data-cas-section`, the resized box
-  geometry, and a moved section's translated junction attributes, plus
-  preservation of unrelated ink/metadata.
-- Export rendering of the shape, box, expressions, and derived results.
+- Cell reordering (task 4.1); deletion and editing are covered, but there is no
+  drag/reorder UI yet.
+- A multi-document corpus round-trip for `4.2`; only one synthetic fixture with
+  unrelated ink and an unknown attribute has been exercised.
+- Preservation through undo/redo combined with save/reopen for `6.2`; each part is
+  tested separately, the combination is not.
+- The full required check set (`7.1`); only `nix fmt`, OpenSpec validation,
+  `nix build .#write-linux`, and the headless start were run in this session.
 - No owner review of the input/rendering/serialization changes has occurred.
 
 ## Known constraints

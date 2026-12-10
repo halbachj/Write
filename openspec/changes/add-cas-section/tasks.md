@@ -33,7 +33,7 @@
 
 ## 6. Export and preservation
 
-- [ ] 6.1 Render the shape, box, expressions, and derived results into PDF/HTML/SVG exports as fully rendered page content; verify an exported file contains them.
+- [x] 6.1 Render the shape, box, expressions, and derived results into PDF/HTML/SVG exports as fully rendered page content; verify an exported file contains them.
 - [ ] 6.2 Verify section operations never discard unrelated ink, metadata, unknown SVG, or other sections, including after save/reopen and undo/redo.
 
 ## 7. Verification and review
