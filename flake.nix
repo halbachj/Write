@@ -238,7 +238,7 @@
         path = self.outPath;
         name = "write-build-source";
         filter =
-          path: type:
+          path: _:
           let
             name = baseNameOf path;
           in

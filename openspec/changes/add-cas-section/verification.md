@@ -301,6 +301,18 @@ Write cas-export-modern.html --out modern-export.svg
   `class='write-content'` page element. That is existing migration behaviour, not
   a CAS defect (CAS documents are written in the modern format).
 
+## Stage 9: repository checks
+
+- `nix fmt` on the change directory and on `flake.nix`: formatted, 0 files changed.
+- `nix develop -c ./scripts/check quick`: `check: [quick] OK` (exit 0), covering
+  treefmt, `nix flake check --no-update-lock-file`, statix/deadnix, actionlint,
+  gitleaks, and ShellCheck.
+- The first `quick` run failed deadnix: the Linux packaging change's source filter
+  used `path: type:` with an unused `type`. Fixed to `path: _:` in `flake.nix`;
+  the re-run passed. This lint fix belongs with the packaging change even though
+  it is committed on the CAS branch.
+- `nix develop -c ./scripts/check linux`: pending below.
+
 ## Not yet verified
 
 - Cell reordering (task 4.1); deletion and editing are covered, but there is no
