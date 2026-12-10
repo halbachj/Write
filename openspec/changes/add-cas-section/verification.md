@@ -311,7 +311,35 @@ Write cas-export-modern.html --out modern-export.svg
   used `path: type:` with an unused `type`. Fixed to `path: _:` in `flake.nix`;
   the re-run passed. This lint fix belongs with the packaging change even though
   it is committed on the CAS branch.
-- `nix develop -c ./scripts/check linux`: pending below.
+- `nix develop -c ./scripts/check linux`: quick passes, the sanitized Debug build
+  compiles, and the headless regression suite passes (`run-tests.sh: OK`, 17 tests,
+  documented thumbnail debt for test 5). The application smoke test fails at the
+  LeakSanitizer exit check (details below). Android was not run: this change did
+  not alter Android build inputs.
+  - Harness defect found: plain `make -C syncscribble` used the MuPDF archive rule
+    as its default goal, so the first `check linux` built no app and the suite ran
+    a stale pre-CAS Debug binary (mtime Nov 6). Fixed with
+    `.DEFAULT_GOAL := all` in `syncscribble/Makefile`; every platform makefile
+    defines `all`, so plain `make` now builds the app.
+  - With a current Debug build, the smoke test first failed with a
+    heap-use-after-free in `ScribbleApp::updateThreadFn`: the detached update
+    thread read the app after `main` deleted it during `--exit`. Fixed by
+    returning early from `updateCheck()` when `Application::runApplication` is
+    false and by joining the thread in `~ScribbleApp()`. The UAF no longer occurs.
+  - Remaining smoke failure: LeakSanitizer reports 47200 bytes in 2282
+    allocations. All 2228 direct leaks originate in `libgiac.so` static
+    initialization (`giac::... __static_initialization_and_destruction_0`); the 17
+    indirect leaks are the pre-existing radial-menu objects from
+    `ScribbleWidget::setupRadialMenu` / `RadialMenu::RadialMenu`. No leak stack
+    contains `casengine`, `casshape`, `mathdialog`, `scribblearea`, or `syncundo`.
+    Suppressions are not added here (see `docs/safeguards.md`); an owner decision
+    is needed on a vendor-leak suppression or smoke-test policy.
+- Release build after the shutdown fix: `nix build .#write-linux` produced
+  `/nix/store/xdr8g59ffcnxnpdg0cvajb07hah6gb1k-write-3.1.0`, which starts
+  headless.
+
+Tested revision: `547113e` plus the uncommitted shutdown/Makefile fixes described
+above (`run-tests.sh` reported `revision=547113e dirty=23`).
 
 ## Not yet verified
 
@@ -321,8 +349,10 @@ Write cas-export-modern.html --out modern-export.svg
   unrelated ink and an unknown attribute has been exercised.
 - Preservation through undo/redo combined with save/reopen for `6.2`; each part is
   tested separately, the combination is not.
-- The full required check set (`7.1`); only `nix fmt`, OpenSpec validation,
-  `nix build .#write-linux`, and the headless start were run in this session.
+- The Linux smoke test cannot pass while LeakSanitizer flags the vendor Giac
+  static-initialization leaks and the pre-existing radial-menu leaks; an owner
+  decision on suppression/harness policy is required.
+- Android was not built; no Android build inputs changed in this change.
 - No owner review of the input/rendering/serialization changes has occurred.
 
 ## Known constraints

@@ -389,6 +389,10 @@ void ScribbleApp::init()
 
 ScribbleApp::~ScribbleApp()
 {
+#if ENABLE_UPDATE
+  if(updateThread.joinable())
+    updateThread.join();  // thread uses this app and cfg, so it must finish first
+#endif
   gui->closeWindow(win);
   // TODO: should use unique_ptr for these ... but then we need a bunch of get()s
   delete documentList;
@@ -2305,11 +2309,15 @@ void ScribbleApp::sendDocument()
 void ScribbleApp::updateCheck(bool userreq)
 {
 #if ENABLE_UPDATE
+  if(!Application::runApplication)  // already quitting; do not race with app destruction
+    return;
   if(updateSocket != -1)  // this may happen in syncClearUndone()
-    return;  //SDL_WaitThread(updateThread, NULL);
+    return;
+  if(updateThread.joinable())  // a previous check has finished
+    updateThread.join();
   userUpdateReq = userreq;
-  std::thread updateThread(updateThreadFn, (void*)this);  //updateThread = SDL_CreateThread(updateThreadFn, "Write_updateThread", (void*)this);
-  updateThread.detach();  //SDL_DetachThread(updateThread);
+  // keep the thread joinable so shutdown waits for it instead of reading a freed app
+  updateThread = std::thread(updateThreadFn, (void*)this);
 #endif
 }
 

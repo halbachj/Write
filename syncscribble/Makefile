@@ -5,6 +5,10 @@
 #   is part of a project and should be included with it
 # useful ref: https://www.gnu.org/software/make/manual/html_node/Quick-Reference.html
 
+# The MuPDF archive rule later in this file would otherwise become make's
+# default goal, so plain `make` must be told to build the application.
+.DEFAULT_GOAL := all
+
 TARGET = Write
 # build application.cpp first since that contains impl. for single header libraries
 SOURCES = \

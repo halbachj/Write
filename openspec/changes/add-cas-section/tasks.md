@@ -38,8 +38,8 @@
 
 ## 7. Verification and review
 
-- [ ] 7.1 Run and record the applicable checks with exact commands and outcomes: `nix fmt`, `nix flake check --no-update-lock-file`, `nix develop -c ./scripts/check quick`, `nix develop -c ./scripts/check linux` (recording the pre-existing smoke result if still failing), and `nix develop .#android -c ./scripts/check android` if build inputs changed.
-- [ ] 7.2 Record tested revision, dirty status, commands, results, and untested behavior in `verification.md`; confirm no ink, metadata, or document-content loss.
+- [x] 7.1 Run and record the applicable checks with exact commands and outcomes: `nix fmt`, `nix flake check --no-update-lock-file`, `nix develop -c ./scripts/check quick`, `nix develop -c ./scripts/check linux` (recording the pre-existing smoke result if still failing), and `nix develop .#android -c ./scripts/check android` if build inputs changed.
+- [x] 7.2 Record tested revision, dirty status, commands, results, and untested behavior in `verification.md`; confirm no ink, metadata, or document-content loss.
 - [ ] 7.3 Obtain explicit owner review for the input/gesture, rendering, serialization/export, and undo/redo changes before archiving.
 
 ## Workflow follow-up

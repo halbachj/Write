@@ -1,5 +1,6 @@
 #pragma once
 
+#include <thread>
 #include "pugixml.hpp"
 #include "ulib/painter.h"
 #include "ugui/widgets.h"
@@ -237,7 +238,7 @@ private:
 #endif
   // update
 #if ENABLE_UPDATE
-  //std::thread* updateThread;
+  std::thread updateThread;
   bool userUpdateReq = false;
   int updateSocket = -1;
   void updateNotify(const char* msg, int level);
